@@ -21,7 +21,8 @@ function element(id) {
 }
 const s = {
   contacts: [], currentDisplayedContacts: [], selectedContactIds: new Set(),
-  selectionMode: false, activeQuickFilter: 'all', activeLaboratoryHospital: 'all', directoryScrollGeneration: 0, directoryBrowseActivated: false,
+  auth: {currentUser: {uid: "synthetic"}}, currentUserHasAppAccess: true,
+  isLoadingContacts: false, hasLoadError: false, selectionMode: false, activeQuickFilter: 'all', activeLaboratoryHospital: 'all', directoryScrollGeneration: 0, directoryBrowseActivated: false,
   document: { getElementById: element, querySelector: () => element('toolbar'),
     querySelectorAll: () => [], body: { classList: classes() } },
   closeDepartmentBrowser_: () => {}, updateQuickFilterButtons: () => {},
@@ -43,6 +44,7 @@ for (const name of ['normalizePhone', 'formatPhoneForDisplay', 'getPhoneSearchVa
   'updateMainActionButton', 'enterSelectionMode', 'exitSelectionMode',
   'updateMainSearchActionVisibility_',
   'shouldShowHomeDashboard_', 'updateHomeDashboardVisibility_', 'shouldShowNoResults',
+  'canSuggestMissingContact_', 'getMissingContactPrefill_',
   'updateResultsSummary', 'updateDirectoryListToolbar_', 'getContactSelectionKey_',
   'pruneUnavailableSelections_', 'updateBulkActions', 'toggleContactSelection',
   'refreshSelectedCardsUI', 'clearSelectedContacts', 'isNoWhatsappPhone',
@@ -76,7 +78,8 @@ query('no results');
 assert.equal(s.selectedContactIds.size, 2);
 assert.equal(s.selectionMode, true);
 assert.equal(s.status.type, 'empty');
-assert.equal(element('directoryNoResultsActions').hidden, false);
+assert.equal(element('directoryNoResultsActions').hidden, true);
+assert.equal(element('directoryMissingContact').hidden, true);
 assert.equal(element('directorySearchAllBtn').hidden, true);
 assert.equal(element('bulkActions').classList.contains('visible'), true);
 assert.equal(element('list').innerHTML, '');
@@ -192,4 +195,33 @@ s.toggleContactSelection(1);
 s.toggleQuickFilter('labs');
 assert.equal(s.shouldShowHomeDashboard_(), true);
 assert.deepEqual([...s.selectedContactIds], ['doc:bob']);
+// Global, completed, signed-in search gets one CTA; a scoped empty search offers search-all instead.
+s.exitSelectionMode();
+s.activeQuickFilter = 'all';
+query('נועה דגן');
+assert.equal(element('directoryNoResultsActions').hidden, false);
+assert.equal(element('directoryMissingContact').hidden, false);
+assert.equal(element('directorySearchAllBtn').hidden, true);
+assert.deepEqual({...s.getMissingContactPrefill_('  נועה   דגן ')}, {firstName:'נועה',lastName:'דגן'});
+assert.deepEqual({...s.getMissingContactPrefill_('+972 (50) 555-9876')}, {phone:'+972 (50) 555-9876'});
+for (const ambiguous of ['ד״ר נועה דגן', 'נועה 053', '050', 'בדיקה <script>', '']) {
+  assert.deepEqual({...s.getMissingContactPrefill_(ambiguous)}, {});
+}
+s.isLoadingContacts = true;
+query('נועה דגן');
+assert.equal(element('directoryNoResultsActions').hidden, true);
+assert.equal(s.status.type, 'loading');
+s.isLoadingContacts = false;
+s.hasLoadError = true;
+query('נועה דגן');
+assert.equal(element('directoryNoResultsActions').hidden, true);
+s.hasLoadError = false;
+s.currentUserHasAppAccess = false;
+query('נועה דגן');
+assert.equal(element('directoryNoResultsActions').hidden, true);
+s.currentUserHasAppAccess = true;
+s.activeQuickFilter = 'labs';
+query('נועה דגן');
+assert.equal(element('directorySearchAllBtn').hidden, false);
+assert.equal(element('directoryMissingContact').hidden, true);
 console.log('Directory search, home return, and stable selection flow passed.');

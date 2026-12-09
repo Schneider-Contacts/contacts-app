@@ -36,7 +36,7 @@
 <meta name="twitter:image" content="https://schneider-contacts.github.io/contacts-app/share-preview.png?v=20260715-1">
 <link rel="image_src" href="https://schneider-contacts.github.io/contacts-app/share-preview.png?v=20260715-1">
 
-<link rel="stylesheet" href="styles.css?v=20261110-navigation-v1">
+<link rel="stylesheet" href="styles.css?v=20261209-missing-contact-v1">
 
 
 
@@ -558,10 +558,17 @@
     </div>
   </div>
 
-  <div id="statusMessage" class="statusMessage"></div>
+  <div id="statusMessage" class="statusMessage" role="status"></div>
   <div id="directoryNoResultsActions" class="adminModalActions" hidden>
     <button type="button" id="directorySearchAllBtn" class="adminActionBtn secondary" onclick="clearActiveDirectoryFilter_()">חיפוש בכל הספר</button>
-    <button type="button" class="adminActionBtn secondary" onclick="openContactAddModal_()">הצעת איש קשר חדש</button>
+    <div id="directoryMissingContact" class="directoryMissingContact" hidden>
+      <div class="directoryMissingContactIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM3.5 20a6 6 0 0 1 12 0M18 8v6M15 11h6"/></svg></div>
+      <div class="directoryMissingContactCopy">
+        <h3>המספר כבר אצלכם?</h3>
+        <p>אם קיבלתם את המספר ממקום אחר, אפשר להציע אותו להוספה לספר. ההצעה תיבדק לפני הפרסום.</p>
+        <button type="button" id="directorySuggestMissingContactBtn" class="adminActionBtn primary" onclick="openMissingContactSuggestion_()">הצעת איש קשר להוספה</button>
+      </div>
+    </div>
   </div>
   <div id="list" class="contactList" aria-live="polite"></div>
 
@@ -1097,7 +1104,7 @@
   <script src="dialog-accessibility.js?v=20261110-navigation-v1"></script>
   <script src="pharmacology-roster.js?v=20261110-paste-v1"></script>
   <script src="pharmacology-ui.js?v=20261110-admin-feedback-v1"></script>
-  <script src="app.js?v=20261110-navigation-v1"></script>
+  <script src="app.js?v=20261209-missing-contact-v1"></script>
 
 </body>
 </html>

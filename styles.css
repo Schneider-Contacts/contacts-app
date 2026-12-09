@@ -7229,7 +7229,61 @@ body.directorySheetOpen {
 
 #authSetupBack[hidden] { display: none; }
 
-#directoryNoResultsActions[hidden], #directorySearchAllBtn[hidden] { display: none; }
+#directoryNoResultsActions[hidden],
+#directorySearchAllBtn[hidden],
+#directoryMissingContact[hidden] { display: none; }
+
+#app #directoryNoResultsActions:not([hidden]) {
+  display: grid;
+  max-width: 480px;
+  margin: 12px auto 18px;
+  padding: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+#app #directorySearchAllBtn { justify-self: start; min-height: 44px; }
+.directoryMissingContact {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 16px;
+  text-align: start;
+  background: #f3faf6;
+  border: 1px solid #cde4d8;
+  border-radius: 16px;
+}
+.directoryMissingContactIcon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #e0f0e7;
+  color: #1d654d;
+}
+.directoryMissingContactIcon svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.directoryMissingContactCopy h3 { margin: 0; font-size: 17px; line-height: 1.35; color: #193d30; }
+.directoryMissingContactCopy p { margin: 5px 0 12px; color: #385a4c; font-size: 14px; line-height: 1.55; }
+#app #directorySuggestMissingContactBtn {
+  justify-self: start;
+  width: auto;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 14px;
+  white-space: normal;
+  font-size: 15px;
+}
+#app #directorySuggestMissingContactBtn:focus-visible,
+#app #directorySearchAllBtn:focus-visible { outline: 2px solid #18553e; outline-offset: 3px; }
 /* Monthly shortcuts retain a full touch target in two compact columns. */
 #app .monthlyQuickEntries { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 8px; }
 #app .monthlyQuickEntries .monthlyInternsQuickEntry { gap: 7px; padding: 10px 8px; min-height: 68px; }

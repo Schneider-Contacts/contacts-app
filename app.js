@@ -14591,15 +14591,54 @@ function bindContactAddDuplicateReset_() {
   });
 }
 
-function openContactAddModal_() {
+function canSuggestMissingContact_() {
+  return !selectionMode && activeQuickFilter === "all" &&
+    !currentDisplayedContacts.length && isSearchActive() &&
+    Boolean(auth?.currentUser && currentUserHasAppAccess) &&
+    !isLoadingContacts && !hasLoadError;
+}
+
+function getMissingContactPrefill_(raw) {
+  const query = String(raw || "").trim().replace(/\s+/g, " ");
+  if (/^[+\d ().-]+$/.test(query) &&
+      /^(?:0|\+?972)(?:5\d{8}|[23489]\d{7}|7\d{8})$/.test(
+        query.replace(/[^+\d]/g, "")
+      )) {
+    return { phone: query };
+  }
+  // A search may contain a title, role, department, or a fragment of a number.
+  // Only copy a simple name-shaped query; this is an editable suggestion.
+  const words = query.split(" ");
+  if (words.length <= 2 && words.every(word =>
+      word.length <= 100 && /^(?:\p{L}\p{M}*)+(?:[-־'’׳](?:\p{L}\p{M}*)+)*$/u.test(word)
+    ) && !/^(?:ד[׳״]?ר|פרופ|dr|prof)$/i.test(words[0])) {
+    return { firstName: words[0], lastName: words[1] || "" };
+  }
+  return {};
+}
+
+function openMissingContactSuggestion_() {
+  if (!canSuggestMissingContact_()) return;
+  const raw = document.getElementById("searchInput")?.value;
+  openContactAddModal_({ fromSearch: true, values: getMissingContactPrefill_(raw) });
+}
+
+function openContactAddModal_(options = {}) {
   const session = startRequestModalSession_("add", "contactAddSubmitBtn");
   document.getElementById("contactPickerBtn").disabled = false;
   contactAddModalMode = "user";
   activeContactAddRequestId = "";
   resetContactAddForm_();
+  if (options.fromSearch) {
+    setContactAddFormValues_(options.values);
+    const phoneField = document.getElementById("contactAddPhone").parentElement;
+    if (phoneField) document.getElementById("contactAddTitlePrefix").parentElement.before(phoneField);
+  }
   bindContactAddDuplicateReset_();
   document.getElementById("contactAddModalTitle").textContent = "הוספת איש קשר";
-  document.getElementById("contactAddIntro").textContent = "לא חייבים למלא את כל השדות. יש להזין לפחות פרט אחד, והמנהל יבדוק את הבקשה לפני הפרסום.";
+  document.getElementById("contactAddIntro").textContent = options.fromSearch
+    ? "השלימו את מספר הטלפון ובדקו שהשם נכון. שאר הפרטים לא חובה."
+    : "לא חייבים למלא את כל השדות. יש להזין לפחות פרט אחד, והמנהל יבדוק את הבקשה לפני הפרסום.";
   document.getElementById("contactAddSubmitBtn").textContent = "שליחה לבדיקה";
   document.getElementById("contactAddPhone").readOnly = false;
   document.getElementById("contactAddEmail").readOnly = false;
@@ -14608,6 +14647,8 @@ function openContactAddModal_() {
   document.getElementById("contactPickerBox").classList.toggle("visible", contactPickerSupported_());
   document.getElementById("contactAddModal").classList.add("visible");
   document.body.style.overflow = "hidden";
+  // Keep the search-to-form path focused. Existing duplicate checks run on submit.
+  if (options.fromSearch) return;
   loadUserRequestStatuses_().then(() => {
     if (requestModalSessions_.add !== session || session.busy || session.submitted || activeContactUpdate || contactAddModalMode !== "user") return;
     const latest = userRequestState.contactRequests
@@ -14707,6 +14748,11 @@ function closeContactAddModal_() {
   requestModalSessions_.add = null;
   const modal = document.getElementById("contactAddModal");
   if (modal) modal.classList.remove("visible");
+  const phoneField = document.getElementById("contactAddPhone").parentElement;
+  if (phoneField) {
+    const emailField = document.getElementById("contactAddEmail").parentElement;
+    if (phoneField.nextElementSibling !== emailField) emailField.before(phoneField);
+  }
   document.body.style.overflow = "";
   contactAddModalMode = "user";
   activeContactAddRequestId = "";
@@ -15606,13 +15652,25 @@ function show(list) {
     document.getElementById("list").innerHTML = "";
 
     if (shouldShowNoResults()) {
-      setListStatus(
-        "לא נמצאו אנשי קשר. נסו שם, תפקיד או מחלקה.",
-        "empty"
-      );
-      if (emptyActions) emptyActions.hidden = false;
       const searchAll = document.getElementById("directorySearchAllBtn");
-      if (searchAll) searchAll.hidden = activeQuickFilter === "all";
+      const missingContact = document.getElementById("directoryMissingContact");
+      const hasScope = activeQuickFilter !== "all";
+      const suggest = canSuggestMissingContact_();
+      if (!selectionMode && isSearchActive() && isLoadingContacts) {
+        setListStatus("ספר אנשי הקשר מתעדכן. החיפוש יושלם בעוד רגע.", "loading");
+      } else if (!selectionMode && isSearchActive() && hasLoadError) {
+        setListStatus("לא ניתן להשלים את בדיקת העדכונים כרגע. נסו שוב לאחר רענון.", "empty");
+      } else {
+        setListStatus(
+          suggest ? "" : hasScope
+            ? "לא נמצאו אנשי קשר בתצוגה הזו."
+            : "לא נמצאו אנשי קשר. נסו שם, תפקיד או מחלקה.",
+          suggest ? "" : "empty"
+        );
+        if (emptyActions) emptyActions.hidden = !hasScope && !suggest;
+        if (searchAll) searchAll.hidden = !hasScope;
+        if (missingContact) missingContact.hidden = !suggest;
+      }
     } else {
       setListStatus("", "");
     }
