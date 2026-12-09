@@ -913,6 +913,11 @@
       <button type="button" id="contactPickerBtn" class="contactPickerBtn" onclick="pickContactFromDevice_()">בחירה מאנשי הקשר במכשיר</button>
     </div>
 
+    <div id="adminSharedContactBox" class="contactPickerBox">
+      <p>העתקת איש קשר מהקיצור באייפון? הדביקו רק את השם והמספר שבחרתם, ובדקו אותם לפני השליחה.</p>
+      <button type="button" id="adminSharedContactPasteBtn" class="contactPickerBtn" onclick="pasteAdminSharedContact_()">הדבקת השם והמספר</button>
+    </div>
+
     <p id="contactAddIntro" class="contactAddNote">לא חייבים למלא את כל השדות. יש להזין לפחות פרט אחד, והמנהל יבדוק את הבקשה לפני הפרסום.</p>
 
     <div id="contactAddDuplicateWarning" class="contactDuplicateWarning" hidden aria-live="polite"></div>
@@ -1104,7 +1109,7 @@
   <script src="dialog-accessibility.js?v=20261110-navigation-v1"></script>
   <script src="pharmacology-roster.js?v=20261110-paste-v1"></script>
   <script src="pharmacology-ui.js?v=20261110-admin-feedback-v1"></script>
-  <script src="app.js?v=20261209-missing-contact-v1"></script>
+  <script src="app.js?v=20261209-admin-contact-share-v1"></script>
 
 </body>
 </html>

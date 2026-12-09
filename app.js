@@ -6564,7 +6564,7 @@ function updateAdminEntryVisibility_() {
   if (menuButton) {
     menuButton.classList.toggle("visible", currentUserIsAdmin);
   }
-
+  if (!currentUserIsAdmin) document.getElementById("adminSharedContactBox")?.classList.remove("visible");
 }
 
 function isCurrentUserProvisional_() {
@@ -6658,6 +6658,7 @@ function showAppForUser(user) {
   updateProvisionalAccessUi_();
   setLoginStatus("", "");
   renderCurrentSearchResults();
+  openAdminSharedContactFromShortcut_();
   loadCurrentMonthInterns_().catch(() => {});
   scheduleAdminHomeHealthCheck_();
 }
@@ -14623,20 +14624,83 @@ function openMissingContactSuggestion_() {
   openContactAddModal_({ fromSearch: true, values: getMissingContactPrefill_(raw) });
 }
 
+function canUseAdminContactShortcut_() {
+  return Boolean(currentUserIsAdmin && currentUserHasAppAccess && auth?.currentUser?.uid &&
+    normalizeEmail(auth.currentUser.email) === currentAdminEmail);
+}
+
+function parseAdminSharedContact_(raw) {
+  if (typeof raw !== "string" || raw.length > 430) return null;
+  const fields = raw.replace(/\r\n/g, "\n").split("\n");
+  if (fields.length !== 4 || fields[0] !== "SCHNEIDER CONTACT V1") return null;
+  const clean = value => value.replace(/[\u200e\u200f]/g, "").trim();
+  const firstName = clean(fields[1]);
+  const lastName = clean(fields[2]);
+  const phone = clean(fields[3]).replace(/[\s.()\-\u2010-\u2015]/g, "");
+  if ((!firstName && !lastName) || firstName.length > 100 || lastName.length > 100 ||
+      /[\x00-\x1f\x7f\u2028-\u202e\u2066-\u2069]/.test(firstName + lastName) ||
+      !/^(?:0|\+?972)(?:5\d{8}|[23489]\d{7}|7\d{8})$/.test(phone)) return null;
+  return {firstName, lastName, phone};
+}
+
+function openAdminSharedContactFromShortcut_() {
+  if (window.location.hash !== "#admin-share-contact" || !currentUserHasAppAccess) return;
+  window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+  if (!canUseAdminContactShortcut_() || document.querySelector(".adminModal.visible, .directorySheet.visible")) return;
+  openContactAddModal_({ fromAdminShortcut: true });
+}
+
+async function pasteAdminSharedContact_() {
+  const session = requestModalSessions_.add;
+  const button = document.getElementById("adminSharedContactPasteBtn");
+  if (!canUseAdminContactShortcut_() || !session?.fromAdminShortcut || session.busy ||
+      session.submitted || session.picking || !button) return;
+  const userId = auth.currentUser.uid;
+  const isCurrent = () => requestModalSessions_.add === session &&
+    canUseAdminContactShortcut_() && auth.currentUser.uid === userId && !session.busy && !session.submitted;
+  const draft = JSON.stringify(getContactAddFormValues_());
+  session.picking = true;
+  button.disabled = true;
+  try {
+    const text = await navigator.clipboard.readText();
+    if (!isCurrent() || JSON.stringify(getContactAddFormValues_()) !== draft) return;
+    const contact = parseAdminSharedContact_(text);
+    if (!contact) {
+      setContactAddStatus_("לא נמצא שם ומספר מתוך הקיצור. חזרו לכרטיס ושתפו שוב, או מלאו ידנית.", "empty");
+      return;
+    }
+    document.getElementById("contactAddFirstName").value = contact.firstName;
+    document.getElementById("contactAddLastName").value = contact.lastName;
+    document.getElementById("contactAddPhone").value = formatPhoneForDisplay(contact.phone);
+    resetContactAddDuplicateWarning_();
+    setContactAddStatus_("השם והמספר מולאו. אפשר לבדוק ולשלוח לאישור.", "success");
+  } catch {
+    if (isCurrent()) setContactAddStatus_("לא ניתן לקרוא את הלוח. אשרו הדבקה או מלאו ידנית.", "empty");
+  } finally {
+    session.picking = false;
+    if (isCurrent()) button.disabled = false;
+  }
+}
+
 function openContactAddModal_(options = {}) {
   const session = startRequestModalSession_("add", "contactAddSubmitBtn");
+  session.fromAdminShortcut = options.fromAdminShortcut === true && canUseAdminContactShortcut_();
+  document.getElementById("adminSharedContactBox").classList.toggle("visible", session.fromAdminShortcut);
+  document.getElementById("adminSharedContactPasteBtn").disabled = false;
   document.getElementById("contactPickerBtn").disabled = false;
   contactAddModalMode = "user";
   activeContactAddRequestId = "";
   resetContactAddForm_();
-  if (options.fromSearch) {
-    setContactAddFormValues_(options.values);
+  if (options.fromSearch) setContactAddFormValues_(options.values);
+  if (options.fromSearch || session.fromAdminShortcut) {
     const phoneField = document.getElementById("contactAddPhone").parentElement;
     if (phoneField) document.getElementById("contactAddTitlePrefix").parentElement.before(phoneField);
   }
   bindContactAddDuplicateReset_();
   document.getElementById("contactAddModalTitle").textContent = "הוספת איש קשר";
-  document.getElementById("contactAddIntro").textContent = options.fromSearch
+  document.getElementById("contactAddIntro").textContent = session.fromAdminShortcut
+    ? "הפרטים אינם נשלחים עד שתלחצו על ״שליחה לבדיקה״."
+    : options.fromSearch
     ? "השלימו את מספר הטלפון ובדקו שהשם נכון. שאר הפרטים לא חובה."
     : "לא חייבים למלא את כל השדות. יש להזין לפחות פרט אחד, והמנהל יבדוק את הבקשה לפני הפרסום.";
   document.getElementById("contactAddSubmitBtn").textContent = "שליחה לבדיקה";
@@ -14648,7 +14712,7 @@ function openContactAddModal_(options = {}) {
   document.getElementById("contactAddModal").classList.add("visible");
   document.body.style.overflow = "hidden";
   // Keep the search-to-form path focused. Existing duplicate checks run on submit.
-  if (options.fromSearch) return;
+  if (options.fromSearch || session.fromAdminShortcut) return;
   loadUserRequestStatuses_().then(() => {
     if (requestModalSessions_.add !== session || session.busy || session.submitted || activeContactUpdate || contactAddModalMode !== "user") return;
     const latest = userRequestState.contactRequests
@@ -14746,6 +14810,7 @@ function openContactAddRequestForApproval_(requestId, message = "") {
 function closeContactAddModal_() {
   if (typeof window !== "undefined" && typeof window.confirmDialogClose_ === "function" && !window.confirmDialogClose_("contactAddModal")) return false;
   requestModalSessions_.add = null;
+  document.getElementById("adminSharedContactBox").classList.remove("visible");
   const modal = document.getElementById("contactAddModal");
   if (modal) modal.classList.remove("visible");
   const phoneField = document.getElementById("contactAddPhone").parentElement;
@@ -15921,6 +15986,7 @@ function initHiddenGreenSignature_() {
 /* PROTECTED_EASTER_EGG_END */
 
 function init() {
+  window.addEventListener("hashchange", openAdminSharedContactFromShortcut_);
   initHiddenGreenSignature_();
   initAuthInputEnhancements_();
   initVerificationReturnMonitor_();
