@@ -7274,6 +7274,10 @@ body.directorySheetOpen {
 #contactAddTitlePrefix[hidden], #contactAddTitleChoice[hidden] { display: none; }
 .directoryMissingContactCopy p { margin: 5px 0 12px; color: #385a4c; font-size: 14px; line-height: 1.55; }
 #app #directorySuggestMissingContactBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   justify-self: start;
   width: auto;
   max-width: 100%;
@@ -7282,6 +7286,25 @@ body.directorySheetOpen {
   padding: 8px 14px;
   white-space: normal;
   font-size: 15px;
+}
+#app #directorySuggestMissingContactBtn:active { transform: none; }
+#directorySuggestMissingContactBtn .directoryMissingContactArrow {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #directorySuggestMissingContactBtn .directoryMissingContactArrow {
+    transition: transform 150ms ease-out;
+  }
+  #directorySuggestMissingContactBtn:active .directoryMissingContactArrow {
+    transform: translateX(-3px);
+  }
 }
 #app #directorySuggestMissingContactBtn:focus-visible,
 #app #directorySearchAllBtn:focus-visible { outline: 2px solid #18553e; outline-offset: 3px; }

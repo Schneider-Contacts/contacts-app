@@ -49,7 +49,27 @@ const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8')
       const heading = offer.getByRole('heading', { name: 'איש הקשר לא נמצא', exact: true });
       const invitation = offer.locator('p');
       assert.equal(await heading.isVisible(), true);
+      assert.equal(await action.getAttribute('type'), 'button');
       assert.equal(await action.textContent(), 'להוספה לחץ כאן');
+      assert.equal(await offer.getByRole('button', {name:'להוספה לחץ כאן', exact:true}).count(), 1);
+      const arrow = action.locator('.directoryMissingContactArrow');
+      assert.equal(await arrow.getAttribute('aria-hidden'), 'true');
+      const buttonBox = await action.boundingBox();
+      await page.mouse.move(buttonBox.x + buttonBox.width / 2, buttonBox.y + buttonBox.height / 2);
+      await page.mouse.down();
+      await page.waitForFunction(() => new DOMMatrix(getComputedStyle(
+        document.querySelector('.directoryMissingContactArrow')
+      ).transform).m41 === -3);
+      await page.mouse.move(1,1);
+      await page.mouse.up();
+      await page.emulateMedia({reducedMotion:'reduce'});
+      await page.waitForFunction(() => matchMedia('(prefers-reduced-motion: reduce)').matches && getComputedStyle(document.querySelector('.directoryMissingContactArrow')).transform === 'none');
+      await page.mouse.move(buttonBox.x + buttonBox.width / 2, buttonBox.y + buttonBox.height / 2);
+      await page.mouse.down();
+      assert(await arrow.evaluate(el => Number.parseFloat(getComputedStyle(el).transitionDuration) < 0.001));
+      assert.equal(await arrow.evaluate(el => getComputedStyle(el).transform), 'none');
+      await page.mouse.move(1,1);
+      await page.mouse.up();
       assert.equal((await invitation.textContent()).trim(), 'השגתם את המספר? נשמח שתוסיפו אותו לספר 😊💚');
       const [headlineBox, invitationBox, actionBox] = await Promise.all([heading.boundingBox(), invitation.boundingBox(), action.boundingBox()]);
       assert(headlineBox.y + headlineBox.height <= invitationBox.y);
