@@ -8814,7 +8814,7 @@ function getContactAddFormValues_() {
   return {
     firstName: document.getElementById("contactAddFirstName").value.trim(),
     lastName: document.getElementById("contactAddLastName").value.trim(),
-    titlePrefix: document.getElementById("contactAddTitlePrefix").value.trim(),
+    titlePrefix: getActiveContactAddTitleField_().value.trim(),
     role: document.getElementById("contactAddRole").value.trim(),
     department: document.getElementById("contactAddDepartment").value.trim(),
     phone: document.getElementById("contactAddPhone").value.trim(),
@@ -14553,11 +14553,25 @@ function showContactDuplicateWarning_(contact) {
   if (submitButton) submitButton.textContent = "שליחה בכל זאת";
 }
 
+function getActiveContactAddTitleField_() {
+  const text = document.getElementById("contactAddTitlePrefix");
+  return text.disabled ? document.getElementById("contactAddTitleChoice") : text;
+}
+
+function configureContactAddTitleField_(useChoice) {
+  const text = document.getElementById("contactAddTitlePrefix");
+  const choice = document.getElementById("contactAddTitleChoice");
+  text.hidden = text.disabled = useChoice;
+  choice.hidden = choice.disabled = !useChoice;
+  document.getElementById("contactAddTitleLabel").htmlFor = useChoice ? choice.id : text.id;
+}
+
 function resetContactAddForm_() {
   [
     "contactAddFirstName",
     "contactAddLastName",
     "contactAddTitlePrefix",
+    "contactAddTitleChoice",
     "contactAddRole",
     "contactAddDepartment",
     "contactAddPhone",
@@ -14575,7 +14589,7 @@ function resetContactAddForm_() {
 function setContactAddFormValues_(values = {}) {
   document.getElementById("contactAddFirstName").value = values.firstName || "";
   document.getElementById("contactAddLastName").value = values.lastName || "";
-  document.getElementById("contactAddTitlePrefix").value = values.titlePrefix || "";
+  getActiveContactAddTitleField_().value = values.titlePrefix || "";
   document.getElementById("contactAddRole").value = values.role || "";
   document.getElementById("contactAddDepartment").value = values.department || "";
   document.getElementById("contactAddPhone").value = values.phone ? formatPhoneForDisplay(values.phone) : "";
@@ -14584,7 +14598,7 @@ function setContactAddFormValues_(values = {}) {
 
 function bindContactAddDuplicateReset_() {
   [
-    "contactAddFirstName", "contactAddLastName", "contactAddTitlePrefix",
+    "contactAddFirstName", "contactAddLastName", "contactAddTitlePrefix", "contactAddTitleChoice",
     "contactAddRole", "contactAddDepartment", "contactAddPhone", "contactAddEmail"
   ].forEach(id => {
     const field = document.getElementById(id);
@@ -14622,6 +14636,8 @@ function openMissingContactSuggestion_() {
   if (!canSuggestMissingContact_()) return;
   const raw = document.getElementById("searchInput")?.value;
   openContactAddModal_({ fromSearch: true, values: getMissingContactPrefill_(raw) });
+  // Open from the same click so the native picker retains user activation.
+  if (contactPickerSupported_()) void pickContactFromDevice_();
 }
 
 function canUseAdminContactShortcut_() {
@@ -14690,6 +14706,7 @@ function openContactAddModal_(options = {}) {
   document.getElementById("contactPickerBtn").disabled = false;
   contactAddModalMode = "user";
   activeContactAddRequestId = "";
+  configureContactAddTitleField_(true);
   resetContactAddForm_();
   if (options.fromSearch) setContactAddFormValues_(options.values);
   if (options.fromSearch || session.fromAdminShortcut) {
@@ -14735,6 +14752,7 @@ function openContactUpdateModal_(contactId) {
   const session = startRequestModalSession_("add", "contactAddSubmitBtn");
   activeContactUpdate = contact;
   contactAddSource = "contact_detail";
+  configureContactAddTitleField_(false);
   bindContactAddDuplicateReset_();
   contactAddDuplicateConfirmed = true;
   resetContactAddDuplicateWarning_();
@@ -14777,6 +14795,7 @@ function openContactAddRequestForApproval_(requestId, message = "") {
   contactAddModalMode = "admin";
   activeContactAddRequestId = requestId;
   contactAddSource = request.source || "manual";
+  configureContactAddTitleField_(false);
   setContactAddFormValues_(request);
 
   const isSelfUpdate = request.requestType === "self_update";

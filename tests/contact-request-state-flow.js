@@ -7,7 +7,7 @@ const source = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
 const functions = [
   'splitPickedContactName_', 'pickContactFromDevice_', 'startRequestModalSession_', 'setMyProfileStatus_', 'openMyProfileModal', 'closeMyProfileModal', 'submitMyProfileUpdate_',
   'setContactAddStatus_', 'resetContactAddDuplicateWarning_', 'getLikelyDuplicateContact_', 'showContactDuplicateWarning_',
-  'resetContactAddForm_', 'setContactAddFormValues_', 'bindContactAddDuplicateReset_', 'openContactAddModal_',
+  'getActiveContactAddTitleField_', 'configureContactAddTitleField_', 'resetContactAddForm_', 'setContactAddFormValues_', 'bindContactAddDuplicateReset_', 'openContactAddModal_',
   'openContactUpdateModal_', 'openContactAddRequestForApproval_', 'closeContactAddModal_', 'submitContactAddRequest_',
   'openContactReportModal', 'openMonthlyInternReport_', 'closeContactReportModal', 'submitContactReport',
   'getContactAddFormValues_', 'findEquivalentPendingContactRequest_', 'findEquivalentOpenReport_',

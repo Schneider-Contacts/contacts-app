@@ -36,7 +36,7 @@
 <meta name="twitter:image" content="https://schneider-contacts.github.io/contacts-app/share-preview.png?v=20260715-1">
 <link rel="image_src" href="https://schneider-contacts.github.io/contacts-app/share-preview.png?v=20260715-1">
 
-<link rel="stylesheet" href="styles.css?v=20261209-missing-contact-v2">
+<link rel="stylesheet" href="styles.css?v=20261209-contact-title-v1">
 
 
 
@@ -566,7 +566,7 @@
       <div class="directoryMissingContactCopy">
         <h3>איש הקשר לא נמצא</h3>
         <p>השגתם את המספר? נשמח שתוסיפו אותו לספר <span aria-hidden="true">😊💚</span></p>
-        <button type="button" id="directorySuggestMissingContactBtn" class="adminActionBtn primary" onclick="openMissingContactSuggestion_()">הצעת איש קשר להוספה</button>
+        <button type="button" id="directorySuggestMissingContactBtn" class="adminActionBtn primary" onclick="openMissingContactSuggestion_()">להוספה לחץ כאן</button>
       </div>
     </div>
   </div>
@@ -932,8 +932,13 @@
         <input id="contactAddLastName" type="text" maxlength="100">
       </div>
       <div class="adminFormField">
-        <label for="contactAddTitlePrefix">תואר</label>
+        <label id="contactAddTitleLabel" for="contactAddTitlePrefix">תואר</label>
         <input id="contactAddTitlePrefix" type="text" maxlength="60" placeholder="ד״ר / פרופ׳">
+        <select id="contactAddTitleChoice" hidden disabled>
+          <option value="">ללא תואר</option>
+          <option value="ד״ר">ד״ר</option>
+          <option value="פרופ׳">פרופסור</option>
+        </select>
       </div>
       <div class="adminFormField">
         <label for="contactAddRole">תפקיד</label>
@@ -1109,7 +1114,7 @@
   <script src="dialog-accessibility.js?v=20261110-navigation-v1"></script>
   <script src="pharmacology-roster.js?v=20261110-paste-v1"></script>
   <script src="pharmacology-ui.js?v=20261110-admin-feedback-v1"></script>
-  <script src="app.js?v=20261209-admin-contact-share-v1"></script>
+  <script src="app.js?v=20261209-search-device-picker-title-v1"></script>
 
 </body>
 </html>
