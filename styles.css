@@ -7270,7 +7270,7 @@ body.directorySheetOpen {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.directoryMissingContactCopy h3 { margin: 0; font-size: 17px; line-height: 1.35; color: #193d30; }
+.directoryMissingContactCopy h3 { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.35; color: #193d30; }
 .directoryMissingContactCopy p { margin: 5px 0 12px; color: #385a4c; font-size: 14px; line-height: 1.55; }
 #app #directorySuggestMissingContactBtn {
   justify-self: start;

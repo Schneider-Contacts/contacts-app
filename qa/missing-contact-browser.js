@@ -46,6 +46,13 @@ const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8')
       await input.fill('נועה דגן');
       assert.equal(await offer.isVisible(),true);
       assert.equal(await searchAll.isVisible(),false);
+      const heading = offer.getByRole('heading', { name: 'איש הקשר לא נמצא', exact: true });
+      const invitation = offer.locator('p');
+      assert.equal(await heading.isVisible(), true);
+      assert.equal((await invitation.textContent()).trim(), 'השגתם את המספר? נשמח שתוסיפו אותו לספר 😊💚');
+      const [headlineBox, invitationBox, actionBox] = await Promise.all([heading.boundingBox(), invitation.boundingBox(), action.boundingBox()]);
+      assert(headlineBox.y + headlineBox.height <= invitationBox.y);
+      assert(invitationBox.y + invitationBox.height <= actionBox.y);
       assert(await action.evaluate(el=>el.getBoundingClientRect().height>=44));
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       if (width===390 && process.env.QA_SCREENSHOT_DIR) {
