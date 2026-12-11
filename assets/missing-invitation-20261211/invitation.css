@@ -1,0 +1,8 @@
+/* A compact, readable invitation below the unchanged no-result heading. */
+#app .directoryMissingContact{display:block;position:relative;padding:12px}
+#app .directoryMissingContactIcon{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:10px}
+#app .directoryMissingContactIcon svg{width:19px;height:19px}
+#app .directoryMissingContactCopy h3{padding-inline-start:36px;min-height:28px;box-sizing:border-box}
+#app .directoryMissingContactCopy .directoryMissingContactQuestion{margin:6px 0 2px;font-size:18px;line-height:1.3;font-weight:750;color:var(--book-ink,#214637)}
+#app .directoryMissingContactCopy p{margin:0 0 8px;font-size:16px;line-height:1.4;color:#405b4d}
+#app #directorySuggestMissingContactBtn{font-size:16px;font-weight:700;min-height:44px}
