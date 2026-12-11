@@ -1,0 +1,10 @@
+/* Owner-approved caption layout only. The protected symbol, copy and flip remain intact. */
+#app:has(> #directoryWelcome:not([hidden])) .homeSaveFooter #logo .green-signature-copy{
+ position:absolute;top:calc(100% + 2px);left:0;right:auto;display:flex;align-items:center;gap:5px;
+ width:max-content;max-width:calc(100vw - 64px);height:13px;max-height:none;margin:0;
+ overflow:visible;white-space:nowrap;line-height:13px;text-align:left;
+}
+#app:has(> #directoryWelcome:not([hidden])) .homeSaveFooter #logo :is(.green-signature-title,.green-signature-subtitle,.green-signature-owner){
+ display:inline;margin:0;font-size:10px;line-height:13px;letter-spacing:normal;
+}
+#app:has(> #directoryWelcome:not([hidden])) .homeSaveFooter #logo .green-signature-subtitle{color:#405B4D}
