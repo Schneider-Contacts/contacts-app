@@ -1,0 +1,9 @@
+/* Month selection is scoped to the interns view. */
+.monthlyInternsMonthControls{margin:0 0 18px;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.monthlyInternsMonthControls[hidden],.monthlyInternsSearch[hidden]{display:none!important}
+.monthlyInternsMonthButton{width:auto;min-height:44px;padding:10px 15px;border:1px solid #b8c9b9;border-radius:12px;color:#214737;background:#fffef9;font:inherit;font-weight:700;cursor:pointer}
+.monthlyInternsMonthPicker{flex-basis:100%;min-width:0;display:grid;gap:8px}
+.monthlyInternsMonthPicker>span{font-weight:700;color:#214737}
+.monthlyInternsMonthOption{cursor:pointer;text-align:right;width:100%;min-width:0;min-height:48px;background:#fffef9;color:#214737;border:1px solid #b8c9b9;border-radius:12px;padding:10px;font:inherit}
+.monthlyInternsMonthPicker p,.monthlyInternsMonthControls>p{margin:0;color:#405b4d;font-size:14px;line-height:1.65}
+.monthlyInternsMonthControls :is(button):focus-visible{outline:3px solid #386846;outline-offset:3px}
