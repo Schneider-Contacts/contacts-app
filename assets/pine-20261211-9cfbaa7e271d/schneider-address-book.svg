@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116 128" fill="none">
+<title>פנקס אנשי הקשר של שניידר</title>
+<defs>
+ <linearGradient id="cover" x1="10" y1="8" x2="87" y2="104" gradientUnits="userSpaceOnUse"><stop stop-color="#376853"/><stop offset=".48" stop-color="#285341"/><stop offset="1" stop-color="#17382D"/></linearGradient>
+ <linearGradient id="spine" x1="8" y1="0" x2="27" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#173930"/><stop offset=".5" stop-color="#477660"/><stop offset="1" stop-color="#244D3D"/></linearGradient>
+ <linearGradient id="paper" x1="15" y1="101" x2="91" y2="118" gradientUnits="userSpaceOnUse"><stop stop-color="#D9CDB0"/><stop offset=".22" stop-color="#FFF4DB"/><stop offset="1" stop-color="#E7DABC"/></linearGradient>
+ <linearGradient id="inlay" x1="52" y1="28" x2="62" y2="86" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF7DE"/><stop offset="1" stop-color="#E5CD9F"/></linearGradient>
+ <linearGradient id="rose" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#EEB1A9"/><stop offset="1" stop-color="#C8797E"/></linearGradient>
+ <linearGradient id="leaf" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#ADD1A1"/><stop offset="1" stop-color="#6B9B70"/></linearGradient>
+ <linearGradient id="honey" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#F6D780"/><stop offset="1" stop-color="#C79D4E"/></linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#A0C8E5"/><stop offset="1" stop-color="#6293BA"/></linearGradient>
+ <linearGradient id="lilac" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#C8B3E4"/><stop offset="1" stop-color="#9174B8"/></linearGradient>
+</defs>
+<ellipse cx="59" cy="120" rx="49" ry="4.5" fill="#13382F" opacity=".12"/>
+<g transform="translate(1 5)" stroke-width="1.4" stroke-linejoin="round">
+  <path data-piece="1" fill="url(#rose)" stroke="#213E35" d="M81 13 L103 13 V19 H107 C113 19 113 26 107 26 H103 V32 H98 C96.8 32 97 35 97 35 C97 38 90 38 90 35 C90 35 90.2 32 89 32 H81 Z"/>
+  <path data-piece="2" fill="url(#leaf)" stroke="#213E35" d="M81 32 H89 C90.2 32 90 35 90 35 C90 38 97 38 97 35 C97 35 96.8 32 98 32 H103 V38 H107 C113 38 113 45 107 45 H103 V51 H98 C96.8 51 97 48 97 48 C97 45 90 45 90 48 C90 48 90.2 51 89 51 H81 Z"/>
+  <path data-piece="3" fill="url(#honey)" stroke="#213E35" d="M81 51 H89 C90.2 51 90 48 90 48 C90 45 97 45 97 48 C97 48 96.8 51 98 51 H103 V57 H107 C113 57 113 64 107 64 H103 V70 H98 C96.8 70 97 73 97 73 C97 76 90 76 90 73 C90 73 90.2 70 89 70 H81 Z"/>
+  <path data-piece="4" fill="url(#blue)" stroke="#213E35" d="M81 70 H89 C90.2 70 90 73 90 73 C90 76 97 76 97 73 C97 73 96.8 70 98 70 H103 V76 H107 C113 76 113 83 107 83 H103 V89 H98 C96.8 89 97 86 97 86 C97 83 90 83 90 86 C90 86 90.2 89 89 89 H81 Z"/>
+  <path data-piece="5" fill="url(#lilac)" stroke="#213E35" d="M81 89 H89 C90.2 89 90 86 90 86 C90 83 97 83 97 86 C97 86 96.8 89 98 89 H103 V95 H107 C113 95 113 102 107 102 H103 V108 L81 108 Z"/>
+</g>
+<path d="M24 9h57a11 11 0 0 1 11 11v88a10 10 0 0 1-10 10H23c-9 0-16-6-16-14V25C7 16 14 9 24 9Z" fill="#15372E" stroke="#123228" stroke-width="2"/>
+<path d="M23 102h66v6a8 8 0 0 1-8 8H23c-7 0-11-3-11-7s4-7 11-7Z" fill="url(#paper)"/>
+<path d="M22 110h59" stroke="#BAAB8B" stroke-opacity=".63" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M24 6h57a11 11 0 0 1 11 11v80c0 5-3 8-8 8H23c-7 0-12 3-14 8-2-3-2-6-2-9V23C7 13 14 6 24 6Z" fill="url(#cover)" stroke="#17392F" stroke-width="2" stroke-linejoin="round"/>
+<path d="M24 7h3v97h-4c-7 0-12 3-14 8-1-2-1-5-1-8V23C8 14 14 7 24 7Z" fill="url(#spine)"/>
+<path d="M27 10v91" stroke="#102D25" stroke-opacity=".54" stroke-width="1.4"/>
+<path d="M17 16c1-2 3-3 6-3m10-1h47a6 6 0 0 1 6 6v77" stroke="#AAC5A2" stroke-opacity=".58" stroke-width="1.2" stroke-linecap="round"/>
+<circle cx="57" cy="39" r="12" fill="#122E25" opacity=".65" transform="translate(0 1.6)"/>
+<path d="M57 58c14 0 25.5 10.8 25.5 24.8V86a4 4 0 0 1-4 4h-43a4 4 0 0 1-4-4v-3.2C31.5 68.8 43 58 57 58Z" fill="#122E25" opacity=".65" transform="translate(0 1.6)"/>
+<circle cx="57" cy="39" r="12" fill="url(#inlay)"/>
+<path d="M57 58c14 0 25.5 10.8 25.5 24.8V86a4 4 0 0 1-4 4h-43a4 4 0 0 1-4-4v-3.2C31.5 68.8 43 58 57 58Z" fill="url(#inlay)"/>
+</svg>

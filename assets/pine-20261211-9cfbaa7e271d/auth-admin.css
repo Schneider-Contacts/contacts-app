@@ -1,0 +1,671 @@
+/* Auth/admin only. Inactive on the unchanged main directory. */
+body.authAdminSurface{
+ --book-paper:#fbfaf5;--book-card:#fffef9;--book-base:#e9eee8;
+ --book-ink:#214637;--book-muted:#4d6659;--book-line:#d4e1d5;
+ --book-soft:#e9f2e7;--book-action:#25533f;--book-ring:#37745b;
+ --book-shadow:0 10px 30px #25433715;
+ --bg:var(--book-base);--card:var(--book-card);--text:#253b31;
+ --text-soft:var(--book-muted);--text-muted:#566a60;
+ --border:var(--book-line);--border-strong:#b9cebe;
+ --green-50:#eef5ec;--green-100:#e0efe0;--green-600:#296248;
+ --green-700:var(--book-action);--green-800:#214637
+}
+body.authAdminSurface{background:radial-gradient(ellipse 700px 380px at 100% 0,#dfeadc,transparent 78%),var(--bg);font-family:system-ui,-apple-system,Arial,sans-serif}
+body.authAdminSurface #login,
+body.authAdminSurface #adminPanel,
+body.authAdminSurface #importGuidePage{color:var(--text)}
+body.authAdminSurface .directorySheetClose,
+body.authAdminSurface .adminModalClose{border-radius:50%;background:var(--book-soft);color:var(--book-ink);border:1px solid var(--book-line);box-shadow:none}
+body.authAdminSurface .directoryMenu,
+body.authAdminSurface .directorySheetPanel,
+body.authAdminSurface .adminModalCard,
+body.authAdminSurface .usefulToolSurfaceCard{background:var(--book-card);border-color:var(--book-line);box-shadow:var(--book-shadow)}
+body.authAdminSurface .directoryMenu{border-radius:21px}
+body.authAdminSurface .directorySheetPanel{border-radius:30px 30px 0 0;animation-duration:230ms;animation-timing-function:cubic-bezier(.2,.75,.3,1)}
+body.authAdminSurface .directorySheetHandle{background:#b9ccbc}
+body.authAdminSurface .directorySheetBackdrop{background:#182f2666}
+body.authAdminSurface .directorySheet :is(.departmentOption,.contactDetailField,.contactDetailAction,.adminFocusItem){border-color:var(--book-line);border-radius:17px;background:#f5f7ef}
+body.authAdminSurface .directorySheet :is(.directorySheetHeader h3,.contactDetailName),
+body.authAdminSurface .adminModalTitle{color:var(--book-ink)}
+body.authAdminSurface .adminModal .adminModalCard,
+body.authAdminSurface .adminModal .usefulToolSurfaceCard{border-radius:25px}
+body.authAdminSurface .adminModal :is(.adminFormField input,.adminFormField select,.adminFormField textarea),
+body.authAdminSurface #adminPanel .adminSearchWrap input,
+body.authAdminSurface .pharmacologyAdminCard textarea{border-radius:14px;border-color:#b8cebc;background:#fffef9;color:var(--book-ink)}
+body.authAdminSurface .adminModal :is(.adminActionBtn,.adminModalClose),
+body.authAdminSurface .directorySheet .adminActionBtn{border-radius:18px}
+body.authAdminSurface .adminActionBtn.primary,
+body.authAdminSurface .adminActionBtn.approve,
+body.authAdminSurface .primaryAuthBtn,
+body.authAdminSurface #login .primaryAuthBtn{background:var(--book-action);border-color:var(--book-action);color:#fff;box-shadow:none}
+body.authAdminSurface #adminPanel{background:var(--book-paper);border:1px solid var(--book-line);border-radius:27px;box-shadow:var(--book-shadow)}
+body.authAdminSurface #adminPanel :is(.adminHeader,.adminStickyControls,.adminToolbar){background:var(--book-paper)}
+body.authAdminSurface #adminPanel :is(.adminHeaderTitle,.adminSummary,.adminCardName){color:var(--book-ink)}
+body.authAdminSurface #adminPanel :is(.adminTabs,.adminTabBtn,.adminBackBtn,.adminActionBtn){border-radius:15px}
+body.authAdminSurface #adminPanel .adminTabBtn.active{background:var(--book-soft);color:var(--book-action)}
+body.authAdminSurface #adminPanel :is(.adminCard,.adminLoadingCard,.adminHealthCard,.adminGroup,.adminSystemCard,.activityCard){border-radius:19px;border-color:var(--book-line);box-shadow:none}
+body.authAdminSurface #login{background:var(--book-paper);border-color:var(--book-line);border-radius:28px;box-shadow:var(--book-shadow)}
+body.authAdminSurface #login :is(.authBrand h1,.authModeHeading,.verificationPanel h3,.passwordRecoveryPanel h3,.authRedirectPanel h3){color:var(--book-ink)}
+body.authAdminSurface #login :is(.authLogoBox,.authInputShell,.verificationHelpContent,.authPhonePaths){background:#f0f5eb;border-color:var(--book-line);border-radius:17px}
+body.authAdminSurface #login :is(.authField input,.authField select,.authInputShell input){border-radius:15px;color:var(--book-ink)}
+body.authAdminSurface #login :is(.primaryAuthBtn,.verificationSecondary,.manualApprovalRequestBtn,.authStageBack.bottom){border-radius:17px}
+body.authAdminSurface #importGuidePage :is(.guideCard){background:var(--book-card);border-color:var(--book-line);border-radius:22px}
+body.authAdminSurface #importGuidePage .finalGuideBtn{border-radius:17px}
+body.authAdminSurface :is(#app,#login,#adminPanel,.directorySheet,.adminModal,#importGuidePage) :is(button,input,select,textarea,a):focus-visible{outline:3px solid var(--book-ring);outline-offset:2px}
+@media(max-width:480px){body.authAdminSurface{padding-inline:10px}}
+@media(prefers-reduced-motion:reduce){body.authAdminSurface .directorySheetPanel,
+body.authAdminSurface .directorySheetBackdrop,
+body.authAdminSurface .adminModalCard{animation:none!important;transition:none!important}}
+body.authAdminSurface .book-standalone{min-height:100dvh;margin:0;background:radial-gradient(ellipse 700px 370px at 100% 0,#dfeadc,transparent),var(--book-base);color:var(--text);font-family:system-ui,-apple-system,Arial,sans-serif}
+body.authAdminSurface.book-email .card{background:var(--book-card);border:1px solid var(--book-line);border-radius:27px;box-shadow:var(--book-shadow)}
+body.authAdminSurface .book-standalone :is(h1,h2){color:var(--book-ink)}
+body.authAdminSurface.book-email :is(input,button,.logoBox){border-radius:16px}
+body.authAdminSurface .book-standalone a{color:var(--book-action)}
+body.authAdminSurface .book-standalone :is(button,input,a):focus-visible{outline:3px solid var(--book-ring);outline-offset:2px}
+body.authAdminSurface .directorySheet .contactDetailAction.primary{background:var(--book-action);border-color:var(--book-action);color:white}
+body.authAdminSurface .directorySheet .directorySheetHeader [tabindex="-1"]:focus-visible{outline:2px solid var(--book-ring);outline-offset:3px;border-radius:4px}
+body.authAdminSurface #adminPanel .adminStickyControls{margin-inline:0}
+body.authAdminSurface .book-standalone{overflow-wrap:anywhere}
+body.authAdminSurface.book-email :is(form,input,.card){min-width:0}
+body.authAdminSurface #adminList{grid-template-columns:minmax(0,1fr)}
+body.authAdminSurface #adminList > *,
+body.authAdminSurface #adminPanel .adminPersonRow{min-width:0;max-width:100%}
+body.authAdminSurface #adminPanel .adminPersonRow{background:var(--book-card);border-color:var(--book-line);border-radius:18px}
+body.authAdminSurface #contactAddTitleChoice{appearance:none;padding-inline-end:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%234d6659' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:16px;background-position:left 12px center}
+body.authAdminSurface .adminModal .adminModalTitle[tabindex="-1"]:focus-visible{outline:2px solid var(--book-ring);outline-offset:3px;border-radius:4px}
+body.authAdminSurface .contactAddExtra summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;gap:8px;font-size:15px;font-weight:730;color:var(--book-action);list-style:none;cursor:pointer}
+body.authAdminSurface .contactAddExtra summary::-webkit-details-marker{display:none}
+body.authAdminSurface .contactAddExtra summary::after{content:"";width:8px;height:8px;border-inline-end:1.8px solid currentColor;border-block-end:1.8px solid currentColor;transform:rotate(45deg);margin-inline-end:5px;margin-block-start:-4px;transition:transform .16s}
+body.authAdminSurface .contactAddExtra[open] summary::after{transform:rotate(225deg);margin-block-start:4px}
+body.authAdminSurface .contactAddExtra summary:focus-visible{outline:3px solid var(--book-ring);outline-offset:2px;border-radius:8px}
+body.authAdminSurface .contactDetailPanel .directorySheetHeader{gap:8px}
+body.authAdminSurface .contactDetailPanel .contactDetailMeta{margin:3px 0 9px}
+body.authAdminSurface .contactDetailPanel .contactDetailPrimaryActions{margin-bottom:9px}
+body.authAdminSurface .contactDetailPanel .contactDetailSecondaryActions button{min-height:44px}
+body.authAdminSurface #contactAddModal .contactAddEssentials{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:9px}
+body.authAdminSurface #contactAddModal .contactAddEssentials .full{grid-column:1/-1}
+body.authAdminSurface #contactAddModal .contactAddExtra{margin:4px 0 0;border-top:1px solid var(--book-line)}
+body.authAdminSurface #contactAddModal .contactAddExtraFields{padding-top:3px}
+body.authAdminSurface #contactAddModal .contactAddNote{margin-block:3px 9px}
+body.authAdminSurface #contactAddModal .contactPickerBox.visible{margin-block:5px 7px;padding:8px 12px}
+body.authAdminSurface #contactAddModal .contactPickerBox p{margin:0 0 5px}
+body.authAdminSurface #login :is(.authModeHeading,.verificationPanel h3,.passwordRecoveryPanel h3){line-height:1.2;letter-spacing:-.02em}
+body.authAdminSurface #login .authModeDescription{line-height:1.45}
+body.authAdminSurface #adminPanel :is(.adminInboxRow,.adminPersonRow){min-height:61px}
+body.authAdminSurface #adminPanel :is(.adminInboxRowContent,.adminPersonRowContent) strong{line-height:1.4}
+body.authAdminSurface #adminPanel .adminSearchWrap input{min-height:44px}
+body.authAdminSurface .pharmacologyAdminCard :is(.pharmacologyImportHelp,.pharmacologyJson){line-height:1.5}
+body.authAdminSurface .pharmacologyAdminCard .pharmacologyJson{min-height:90px}
+@media(prefers-reduced-motion:reduce){body.authAdminSurface .contactAddExtra summary::after{transition:none}}
+body.authAdminSurface{
+ --book-paper:#fdfefb;--book-card:#fff;--book-base:#f0f3ef;
+ --book-ink:#1c392d;--book-muted:#52655b;--book-line:#dce5dd;
+ --book-soft:#edf4ee;--book-action:#285841;--book-ring:#37745b;
+ --book-shadow:0 8px 25px #193c2610
+}
+body.authAdminSurface{background:var(--book-base)}
+@media(max-width:480px){}
+@media(forced-colors:active){}
+body.authAdminSurface{
+ --book-paper:#faf8f1;--book-card:#fffdf8;--book-base:#edeee6;
+ --book-ink:#233e33;--book-muted:#4d6358;--book-line:#d6ded3;
+ --book-soft:#e7f1e6;--book-action:#2e5b47;
+ --team-mint:#e1eee2;--team-lilac:#ece7f3;--team-apricot:#f3e9db;--team-blue:#e3edf0
+}
+body.authAdminSurface #departmentSheet .departmentList{display:grid;align-content:start;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+body.authAdminSurface #departmentSheet .departmentOption{min-height:68px;min-width:0;margin:0;padding:8px 10px;gap:5px;background:var(--team-mint);border-radius:17px;color:#284a3a}
+body.authAdminSurface #departmentSheet .departmentOption span{min-width:0;overflow-wrap:anywhere}
+body.authAdminSurface #departmentSheet .departmentOption:nth-of-type(4n+2){background:var(--team-lilac);color:#4d4066}
+body.authAdminSurface #departmentSheet .departmentOption:nth-of-type(4n+3){background:var(--team-apricot);color:#61482e}
+body.authAdminSurface #departmentSheet .departmentOption:nth-of-type(4n){background:var(--team-blue);color:#33535c}
+body.authAdminSurface #departmentSheet .departmentOption:is(:hover,.active){border-color:#779784}
+body.authAdminSurface #departmentSheet .departmentOption small{color:var(--book-muted)}
+body.authAdminSurface #departmentSheet .departmentList > :not(.departmentOption){grid-column:1/-1}
+@media(max-width:360px){}
+body.authAdminSurface #departmentSheet .departmentSheetPanel{
+ height:auto;max-height:min(86dvh,730px);padding-bottom:max(16px,env(safe-area-inset-bottom))
+}
+body.authAdminSurface #departmentSheet .departmentList{flex:0 1 auto}
+body.authAdminSurface #departmentSheet #institutesFilterBtn{font-weight:800;background:#e6e3f1;color:#4b4062}
+@media(max-height:520px){body.authAdminSurface #departmentSheet .departmentSheetPanel{max-height:95dvh}}
+body.authAdminSurface :is(#downloadToolsModal,#contactAddModal,#recentContactsModal) .adminModalHeader{margin-bottom:12px}
+body.authAdminSurface #downloadToolsModal .downloadToolRows{display:grid;gap:0;border-top:1px solid var(--book-line)}
+body.authAdminSurface #downloadToolsModal .downloadToolRow{display:grid;gap:4px;min-height:65px;width:100%;text-align:start;margin:0;padding:9px 4px;border:0;border-bottom:1px solid var(--book-line);background:none;color:var(--book-ink);border-radius:0;box-shadow:none}
+body.authAdminSurface #downloadToolsModal .downloadToolRow:hover:not(:disabled){background:var(--book-soft)}
+body.authAdminSurface #downloadToolsModal .downloadToolRow:disabled{color:var(--book-muted);cursor:not-allowed;opacity:.8}
+body.authAdminSurface #downloadToolsModal .downloadToolRow span{font-size:14px;color:var(--book-muted);font-weight:500}
+body.authAdminSurface #downloadToolsModal #downloadToolsLocked{padding:10px 12px;background:var(--book-soft);border-radius:12px;margin-bottom:12px}
+body.authAdminSurface #importGuidePage.adminModal{max-width:none;margin:0;padding:16px 12px;text-align:start}
+body.authAdminSurface #importGuidePage .guideCard{width:100%;max-width:510px;margin:auto;padding:16px 17px;background:var(--book-card);border-color:var(--book-line);border-radius:23px;text-align:start}
+body.authAdminSurface #importGuidePage .guideCountBox{margin:12px 0;padding:9px 12px;border:0;border-radius:12px;background:var(--book-soft);color:var(--book-ink)}
+body.authAdminSurface #importGuidePage .finalGuideBtn{width:100%;min-height:48px;margin:0 0 4px;background:var(--book-action);border:0;color:white;box-shadow:none}
+body.authAdminSurface #importGuidePage .finalGuideBtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+body.authAdminSurface #importGuidePage .guideHelp{border-bottom:1px solid var(--book-line);font-size:14px;color:var(--book-ink)}
+body.authAdminSurface #importGuidePage .guideHelp summary{display:list-item;min-height:44px;padding:12px 2px;cursor:pointer;font-weight:650}
+body.authAdminSurface #importGuidePage .guideHelp p{padding:0 2px 10px;margin:0;color:var(--book-muted);line-height:1.55}
+body.authAdminSurface #importGuidePage #guideHandoffStatus:empty{display:none}
+body.authAdminSurface #contactAddModal :is(#contactPickerBox,#adminSharedContactBox).visible{background:transparent;border:0;padding:0;margin:0 0 10px;box-shadow:none}
+body.authAdminSurface #contactAddModal .contactPickerBtn{min-height:44px;background:var(--book-soft);border:1px solid var(--book-line);border-radius:13px;color:var(--book-action);box-shadow:none}
+body.authAdminSurface #contactAddModal .contactAddNote{font-size:14px;color:var(--book-muted);margin-block:4px 13px}
+body.authAdminSurface #contactAddModal .contactAddEssentials input{min-height:46px;font-size:16px}
+body.authAdminSurface #contactAddModal .contactAddExtra summary{min-height:44px}
+body.authAdminSurface :is(#contactAddModal,#recentContactsModal) .adminModalActions{justify-content:flex-end}
+@media(max-width:375px){}
+body.authAdminSurface #login{margin-top:clamp(10px,3vh,30px);padding:18px clamp(14px,4vw,24px);box-shadow:0 8px 28px #1737260d}
+body.authAdminSurface #login .authBrand,
+body.authAdminSurface.book-email .emailUpdateBrand{
+ display:flex;align-items:center;gap:10px;
+ border-bottom:1px solid var(--book-line);
+ margin:0 0 15px;padding:0 0 11px;text-align:start
+}
+body.authAdminSurface #login .authBrand .authLogoBox,
+body.authAdminSurface.book-email .emailUpdateBrand .logoBox{
+ width:43px;height:43px;flex:0 0 43px;margin:0;padding:5px;
+ border:1px solid var(--book-line);border-radius:12px;background:var(--book-soft)
+}
+body.authAdminSurface #login .authLogoBox img,
+body.authAdminSurface.book-email .logoBox img{filter:none}
+body.authAdminSurface #login .authBrand h1{font-size:17px;margin:0}
+body.authAdminSurface #login .authBrand .authBrandText :is(h1,p){text-align:start}
+body.authAdminSurface #login .authBrandSubtitle{margin:2px 0 0;color:var(--book-muted);font-size:13px}
+body.authAdminSurface #login .authProgress{margin-bottom:5px;color:var(--book-muted);font-size:12px}
+body.authAdminSurface #login :is(.authModeHeading,.verificationPanel h3,.verificationSuccessPanel h3,.passwordRecoveryPanel h3,.authRedirectPanel h3){
+ font-size:clamp(20px,5.5vw,25px);line-height:1.18;margin:0 0 6px;letter-spacing:-.025em
+}
+body.authAdminSurface #login :is(.authModeDescription,.verificationLead){margin-bottom:12px;color:var(--book-muted);font-size:14px}
+body.authAdminSurface #login #authEmailStep > :is(.authModeHeading,.authModeDescription){text-align:start;max-width:none;margin-inline:0}
+body.authAdminSurface #login #authEmailStep > .authModeHeading{color:var(--book-ink)}
+body.authAdminSurface #login #authEmailStep > .authModeDescription{margin-bottom:12px}
+body.authAdminSurface #login :is(#emailContinueBtn,#phoneContinueBtn,.primaryAuthBtn){
+ min-height:46px;padding-block:9px;margin-top:13px;border-radius:15px;
+ background:var(--book-action);color:#fff;box-shadow:none
+}
+body.authAdminSurface #login :is(#emailContinueBtn,#phoneContinueBtn,.primaryAuthBtn):hover{background:var(--book-ink)}
+body.authAdminSurface #login .verificationActions .primaryAuthBtn{margin-top:0}
+body.authAdminSurface #login .authField label{color:var(--book-ink);font-size:14px}
+body.authAdminSurface #login .authPhonePaths{margin:0 0 13px;padding:8px 10px;border:0;background:var(--book-soft);font-size:13px}
+body.authAdminSurface #login .authPhonePaths p{margin:0}
+body.authAdminSurface #login :is(.authInputShell,.authInputShell input,.authInputShell select){min-height:46px}
+body.authAdminSurface #login :is(.authInputShell,.authInputShell .passwordToggle){border-color:var(--book-line)}
+body.authAdminSurface #login :is(.authInputShell input,.authRegistrationDetailsStep .authInputShell input,.authRegistrationDetailsStep .authInputShell select){font-size:16px}
+body.authAdminSurface #login .authInputShell:focus-within{border-color:#7ca48c;box-shadow:0 0 0 2px #37745b28}
+body.authAdminSurface #login .authInputShell :is(input,select):focus-visible{outline:none}
+body.authAdminSurface #login .authRegistrationGrid{gap:11px 8px}
+body.authAdminSurface #login .authRegistrationDetailsStep .authField{margin:0}
+body.authAdminSurface #login .authRegistrationDetailsStep .selectedAuthEmail{margin-bottom:10px}
+body.authAdminSurface #login .authRegistrationDetailsStep .authField label{margin-bottom:4px}
+body.authAdminSurface #login .authRegistrationDetailsStep .authInputShell :is(input,select){min-height:46px;margin:0;padding-block:8px}
+body.authAdminSurface #login .authRegistrationDetailsStep .authChoiceHint{margin:0 2px;font-size:13px;color:var(--book-muted)}
+body.authAdminSurface #login .authRecoveryAlternatives{margin-top:14px;padding-top:10px;border-top:1px solid var(--book-line)}
+body.authAdminSurface #login .authRecoveryAlternatives p,
+body.authAdminSurface #login .verificationInboxHint{
+ margin:0 0 6px;color:var(--book-muted);font-size:13px;line-height:1.45
+}
+body.authAdminSurface #login .verificationHelpDisclosure{border-color:var(--book-line)}
+body.authAdminSurface #login .verificationHelpDisclosure summary{min-height:44px;display:flex;align-items:center}
+body.authAdminSurface #login .verificationHelpDisclosure summary:focus-visible{outline:2px solid var(--book-ring);outline-offset:2px}
+body.authAdminSurface #login .verificationActions{gap:6px}
+body.authAdminSurface #login :is(.authStageBack,.verificationTextBtn,.authTextAction,.authRecoverySecondary,.verificationSecondary){min-height:44px}
+body.authAdminSurface #login .verificationSuccessPanel h3{margin-bottom:15px}
+body.authAdminSurface #login .passwordRecoveryWaiting{background:var(--book-soft);color:var(--book-ink)}
+body.authAdminSurface #login .authRoutingStep{min-height:230px}
+body.authAdminSurface #login .authRoutingLogo{width:115px}
+body.authAdminSurface.book-email .card{padding:18px clamp(14px,4vw,24px);background:var(--book-paper);box-shadow:0 8px 28px #1737260d}
+body.authAdminSurface.book-email h1,
+body.authAdminSurface.book-email .subtitle{text-align:start}
+body.authAdminSurface.book-email h1{font-size:clamp(22px,5.5vw,28px)}
+body.authAdminSurface.book-email .emailUpdateBrand{color:var(--book-ink);font-size:16px;font-weight:750}
+body.authAdminSurface.book-email .subtitle{color:var(--book-muted);margin-bottom:14px}
+body.authAdminSurface.book-email .card form label{margin-top:11px;font-size:14px}
+body.authAdminSurface.book-email .card input[dir=ltr]{padding:10px 12px;font-size:16px;text-align:left;border-color:var(--book-line);background:var(--book-card);min-height:46px}
+body.authAdminSurface.book-email .card input:focus{border-color:#7ca48c;box-shadow:0 0 0 2px #37745b28}
+body.authAdminSurface.book-email .card .emailGuidance{
+ margin:12px 0 3px;padding:8px 11px;border:0;
+ border-radius:12px;background:var(--book-soft);color:var(--book-muted);font-size:13px;line-height:1.5
+}
+body.authAdminSurface.book-email #submitBtn{background:var(--book-action);color:#fff;box-shadow:none;min-height:46px;margin-top:9px}
+body.authAdminSurface.book-email .backLink{display:flex;align-items:center;min-height:44px;width:fit-content;text-decoration:underline;text-underline-offset:3px}
+body.authAdminSurface.book-email .backLink{margin:3px auto 0}
+@media(max-width:370px){body.authAdminSurface #login .authRegistrationGrid{grid-template-columns:1fr}
+body.authAdminSurface #login .authRegistrationFull{grid-column:auto}}
+@media(min-width:371px){body.authAdminSurface #login .authRegistrationGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.authAdminSurface #login .authRegistrationFull{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){body.authAdminSurface #login .passwordRecoveryPulse span,
+body.authAdminSurface #login .authRoutingDots span{animation:none}}
+body.authAdminSurface #departmentSheet .departmentResultsSummary{ min-height: 24px; color: var(--book-muted); }
+body.authAdminSurface #departmentSheet .departmentOption:focus-visible{ outline-offset: -3px; }
+body.authAdminSurface .contactDetailPanel .contactDetailCommunication{
+  display: grid;
+  gap: 7px;
+  margin-block: 10px 4px;
+}
+body.authAdminSurface .contactDetailPanel .contactDetailPhoneGroup{
+  padding: 10px;
+  border: 1px solid var(--book-line);
+  border-radius: 18px;
+  background: var(--book-card);
+}
+body.authAdminSurface .contactDetailPanel .contactDetailNumber{
+  margin: 0 0 8px;
+  padding-inline: 1px;
+  color: var(--book-ink);
+  font-size: 17px;
+  font-weight: 760;
+  font-variant-numeric: tabular-nums;
+}
+body.authAdminSurface .contactDetailPanel .contactDetailPrimaryActions{
+  display: flex;
+  gap: 6px;
+  margin: 0;
+}
+body.authAdminSurface .contactDetailPanel .contactDetailPrimaryActions .contactDetailAction{
+  flex: 1 1 0;
+  min-width: 0;
+}
+body.authAdminSurface .contactDetailPanel .contactDetailAction{ min-height: 44px; }
+body.authAdminSurface .contactDetailPanel .contactDetailAction:not(.primary){
+  background: var(--book-soft);
+  color: var(--book-action);
+}
+body.authAdminSurface .contactDetailPanel .contactDetailEmailRow{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px 8px;
+  padding: 3px 3px 6px;
+  border-bottom: 1px solid var(--book-line);
+}
+body.authAdminSurface .contactDetailPanel .contactDetailEmailRow[hidden]{ display: none; }
+body.authAdminSurface .contactDetailPanel #contactDetailEmailText{
+  min-width: 0;
+  color: var(--book-muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+body.authAdminSurface .contactDetailPanel #contactDetailEmail{
+  min-width: 70px;
+  padding-inline: 6px;
+  background: transparent;
+  border-color: transparent;
+}
+body.authAdminSurface .contactDetailPanel .contactDetailSecondaryActions{
+  gap: 0;
+  margin-top: 5px;
+}
+body.authAdminSurface .contactDetailPanel .contactDetailSecondaryActions button{
+  color: var(--book-muted);
+  padding-block: 5px;
+  font-size: 13px;
+}
+body.authAdminSurface .contactDetailPanel .contactDetailSecondaryActions button:first-child{
+  color: var(--book-action);
+  font-weight: 800;
+}
+body.authAdminSurface #adminPanel{ color:var(--book-ink); }
+body.authAdminSurface #adminPanel .adminHeader{ padding-block:10px 3px; margin-block-end:5px; }
+body.authAdminSurface #adminPanel .adminHeaderTitle{ font-size:clamp(19px,5vw,24px); }
+body.authAdminSurface #adminPanel .adminBackBtn{ min-height:44px; min-width:44px; border-color:var(--book-line); background:var(--book-card); }
+body.authAdminSurface #adminPanel .adminStickyControls{ box-shadow:none; margin-block-end:6px; padding-block:4px 6px; }
+body.authAdminSurface #adminPanel .adminTabs{ background:var(--book-soft); border-color:transparent; padding:4px; }
+body.authAdminSurface #adminPanel .adminTabs .adminTabBtn{ color:var(--book-muted); font-size:14px; }
+body.authAdminSurface #adminPanel .adminTabs .adminTabBtn.active{ background:var(--book-card); color:var(--book-ink); box-shadow:0 1px 2px #24423814; }
+body.authAdminSurface #adminPanel #adminSearchInput{ background:var(--book-card); box-shadow:none; color:var(--book-ink); font-size:16px; }
+body.authAdminSurface #adminPanel .adminToolbarTop{ min-height:0; margin-block-start:5px; }
+body.authAdminSurface #adminPanel .adminSummary{ font-size:13px; color:var(--book-muted); }
+body.authAdminSurface #adminPanel .adminQueue{ display:grid; min-width:0; gap:0; }
+body.authAdminSurface #adminPanel :is(.adminInboxRow,.adminPersonRow){ border:0; border-bottom:1px solid var(--book-line); border-radius:0; background:transparent; box-shadow:none; gap:8px; padding:9px 6px; }
+body.authAdminSurface #adminPanel :is(.adminInboxRow,.adminPersonRow):hover{ background:var(--book-card); }
+body.authAdminSurface #adminPanel :is(.adminInboxRow,.adminPersonRow):focus-visible{ outline-offset:0; }
+body.authAdminSurface #adminPanel .adminInboxRowIcon{ width:34px; height:34px; border-radius:13px; background:var(--team-mint,var(--book-soft)); color:var(--book-action); }
+body.authAdminSurface #adminPanel .adminInboxRow.reset .adminInboxRowIcon{ background:var(--team-lilac,var(--book-soft)); color:#584b70; }
+body.authAdminSurface #adminPanel .adminInboxRow.report .adminInboxRowIcon{ background:var(--team-apricot,var(--book-soft)); color:#73552d; }
+body.authAdminSurface #adminPanel :is(.adminInboxRowContent,.adminPersonRowContent) strong{ white-space:normal; overflow-wrap:anywhere; }
+body.authAdminSurface #adminPanel :is(.adminInboxRowContent,.adminPersonRowContent) > span{ color:var(--book-muted); font-size:12px; }
+body.authAdminSurface #adminPanel .adminInboxStatus{ display:inline-block; color:#605536; background:var(--team-apricot,var(--book-soft)); line-height:1.35; }
+body.authAdminSurface #adminPanel .adminHomeMetrics{ margin-block-start:8px; }
+body.authAdminSurface #adminPanel .adminHomeMetric{ box-shadow:none; border-color:var(--book-line); border-radius:16px; background:var(--book-card); }
+body.authAdminSurface #adminPanel .adminQueueEmpty{ margin:0; padding:18px 12px; border-color:var(--book-line); }
+body.authAdminSurface #adminPanel :is(.adminHealthCard,.adminSystemSection,.adminMoreSection){ border:1px solid var(--book-line); box-shadow:none; border-radius:17px; background:var(--book-card); }
+body.authAdminSurface #adminPanel .adminSystemGroup{ min-width:0; display:grid; gap:6px; }
+body.authAdminSurface #adminPanel .adminSystemGroup > h3{ font-size:15px; margin:5px 3px 1px; }
+body.authAdminSurface #adminPanel .adminSystemGroup :is(.adminSystemSection,.adminMoreSection){ margin:0; padding:0; }
+body.authAdminSurface #adminPanel .adminSystemLinkRow{ box-shadow:none; border-radius:16px; min-height:48px; }
+body.authAdminSurface #adminPanel .adminMoreSection summary{ min-height:45px; }
+body.authAdminSurface #adminPanel .adminSystemGroup .adminSystemLinkRow{ background:var(--book-card); }
+body.authAdminSurface #adminPanel .adminHealthRow small{ font-size:12px; color:var(--book-muted); }
+body.authAdminSurface #adminPanel .adminHealthRefreshBtn{ color:var(--book-action); background:var(--book-soft); border-color:var(--book-line); }
+body.authAdminSurface #adminFocusSheet .adminFocusSheetHeader{ background:var(--book-card); }
+body.authAdminSurface #adminFocusSheet .adminFocusSheetHeader :is(p,div):empty{ display:none; }
+body.authAdminSurface #adminFocusSheet :is(.adminFocusDescription,.adminPersonSectionMeta){ font-size:13px; line-height:1.55; color:var(--book-muted); }
+body.authAdminSurface #adminFocusSheet .adminFocusInfo{ border-color:var(--book-line); }
+body.authAdminSurface #adminFocusSheet .adminPersonSection{ background:var(--book-card); border-color:var(--book-line); }
+body.authAdminSurface #adminFocusSheet .adminPersonSectionHeader > span{ background:var(--book-soft); color:var(--book-action); }
+body.authAdminSurface #adminFocusSheet .adminFocusPrimaryActions:empty{ display:none; }
+body.authAdminSurface #adminFocusSheet .adminAdvancedActions>summary{ min-height:44px; }
+body.authAdminSurface #adminEditModal .adminFormGrid,
+body.authAdminSurface #adminManagerModal .adminFormGrid{ gap:9px; }
+body.authAdminSurface #adminEditModal .adminEditOptional{ margin-block-start:12px; border-block-start:1px solid var(--book-line); }
+body.authAdminSurface #adminEditModal .adminEditOptional summary,
+body.authAdminSurface #pharmacologyAdminModal .pharmacologyPrompt summary{ min-height:44px; padding-block:11px; color:var(--book-action); font-weight:700; cursor:pointer; }
+body.authAdminSurface #adminEditModal .adminFormNote{ margin:0; padding:8px 10px; font-size:12px; line-height:1.5; }
+body.authAdminSurface #adminEditModal .adminFormField :is(input,select),
+body.authAdminSurface #adminManagerModal .adminFormField :is(input,select),
+body.authAdminSurface #monthlyInternsAdminModal .adminFormField :is(input,select){ min-height:44px; font-size:16px; }
+body.authAdminSurface #pharmacologyAdminModal .adminImportIntroText{ color:var(--book-muted); font-size:14px; line-height:1.5; margin-block:0 9px; }
+body.authAdminSurface #pharmacologyAdminModal .adminLoadRoster{ min-width:0; display:grid; gap:6px; }
+body.authAdminSurface #pharmacologyAdminModal .adminLoadRoster label{ font-weight:700; color:var(--book-ink); }
+body.authAdminSurface #pharmacologyAdminModal .adminLoadRoster :is(.pharmacologyJson,.pharmacologyImportHelp){ margin:0; }
+body.authAdminSurface #pharmacologyAdminModal .pharmacologyImportHelp:empty{ display:none; }
+body.authAdminSurface #pharmacologyAdminModal .adminLoadRoster .adminActionBtn{ justify-self:start; min-height:44px; }
+body.authAdminSurface #pharmacologyAdminModal .pharmacologyPrompt{ margin-block:6px 9px; background:transparent; border:0; border-block-end:1px solid var(--book-line); }
+body.authAdminSurface #monthlyInternsAdminModal .internPreviewSummary{ background:var(--book-soft); }
+body.authAdminSurface #monthlyInternsAdminModal .internPreviewSummary p{ color:var(--book-muted); white-space:normal; overflow-wrap:anywhere; }
+body.authAdminSurface #monthlyInternsAdminModal .internAccessBoundary{ border-color:var(--book-line); }
+body.authAdminSurface #adminPanel{padding-inline:12px}
+body.authAdminSurface #adminPanel .adminSystemProblemStatus{margin:0; color:var(--book-muted); font-size:13px;}
+body.authAdminSurface #pharmacologyAdminModal :is(#pharmacologyReviewLabel,#pharmacologyPublishBtn)[hidden]{display:none}
+body.authAdminSurface #myProfileModal #myProfileAccountDetails{margin-top:16px;padding-top:3px;border-top:1px solid var(--book-line)}
+body.authAdminSurface #myProfileModal #myProfileAccountDetails[open] .adminFormGrid{padding-top:4px}
+body.authAdminSurface #myProfileModal .adminFormGrid{gap:10px}
+body.authAdminSurface #contactReportModal .contactReportSubject{margin:4px 0 13px;padding:8px 11px;border-radius:12px;background:var(--book-soft);color:var(--book-ink)}
+body.authAdminSurface #contactReportModal textarea{min-height:96px;font-size:16px}
+body.authAdminSurface #importGuidePage :is(#finalGuideBtn,#guideCountBox,#guideInstructions)[hidden]{display:none}
+body.authAdminSurface #guideBackBtn span{display:none}
+body.authAdminSurface #guideBackBtn[data-return="recent"]{width:auto;padding-inline:10px;font-size:13px;white-space:nowrap}
+body.authAdminSurface #guideBackBtn[data-return="recent"] svg{display:none}
+body.authAdminSurface #guideBackBtn[data-return="recent"] span{display:inline}
+body.authAdminSurface .recentContactOption input:focus-visible + .recentContactCheckmark{outline:3px solid var(--book-ring);outline-offset:2px}
+body.authAdminSurface .folioEyebrow{display:block;font-size:11px;line-height:1.35;font-weight:780;color:#586d61;letter-spacing:.04em}
+body.authAdminSurface #departmentSheet .departmentSheetPanel{background:var(--book-paper)}
+body.authAdminSurface #departmentSheet .directorySheetHeader{padding:10px 12px;border-radius:17px;background:#e4ede4;margin-block-end:8px}
+body.authAdminSurface #departmentSheet .directorySheetHeader h3{font-size:24px}
+body.authAdminSurface #departmentSheet .departmentList{gap:9px}
+body.authAdminSurface #departmentSheet .departmentOption{min-height:55px;background:var(--book-card);border-color:var(--book-line);border-radius:13px}
+body.authAdminSurface #departmentSheet .departmentInstitutes{background:#e7edfa;color:#344f75}
+body.authAdminSurface #contactDetailSheet .contactDetailPanel{background:var(--book-paper)}
+body.authAdminSurface #contactDetailSheet .directorySheetHeader{margin:0;padding:10px 13px 7px;background:#e2eee5;border-radius:19px 19px 0 0}
+body.authAdminSurface #contactDetailSheet .directorySheetHeader h3{font-size:clamp(22px,6vw,30px);line-height:1.22;margin-block:4px 0;overflow-wrap:anywhere}
+body.authAdminSurface #contactDetailSheet .folioIdentity{min-width:0}
+body.authAdminSurface #contactDetailSheet .contactDetailMeta{margin:0 0 12px;padding:0 13px 11px;background:#e2eee5;border-radius:0 0 19px 19px}
+body.authAdminSurface #contactDetailSheet .contactDetailPhoneGroup{display:grid;gap:7px;padding:10px 12px;border:1px solid #cfdfd3;border-radius:15px;background:var(--book-card)}
+body.authAdminSurface #contactDetailSheet .contactDetailNumber{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0;font-size:17px}
+body.authAdminSurface #contactDetailSheet .folioContactLabel{font-size:12px;color:var(--book-muted);font-weight:700}
+body.authAdminSurface #contactDetailSheet .contactDetailPrimaryActions{margin:0}
+body.authAdminSurface #contactDetailSheet .contactDetailSecondaryActions{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+body.authAdminSurface #contactDetailSheet .contactDetailSecondaryActions :is(.folioEyebrow,button:first-of-type){grid-column:1/-1}
+body.authAdminSurface #contactDetailSheet .contactDetailSecondaryActions button{margin:0;border-radius:11px;background:#f0f3ec}
+body.authAdminSurface .adminModal :is(.adminModalCard,.guideCard){background:var(--book-paper)}
+body.authAdminSurface .adminModal .adminModalHeader{padding:10px;border-radius:14px;background:#e7eee5;margin-block-end:12px;align-items:flex-start}
+body.authAdminSurface .adminModal .adminModalTitle{font-size:clamp(19px,5.3vw,25px);line-height:1.25;letter-spacing:-.028em}
+body.authAdminSurface .adminModal .toolModalIcon{background:var(--book-card);border:1px solid #d3e2d5}
+body.authAdminSurface #contactAddModal .folioFormSection{padding:11px;background:var(--book-card);border:1px solid var(--book-line);border-radius:15px}
+body.authAdminSurface #contactAddModal .folioFormSection .folioEyebrow{margin-block-end:9px}
+body.authAdminSurface #contactAddModal .contactAddEssentials{margin:0}
+body.authAdminSurface #contactAddModal .contactAddExtra{margin-block-start:9px;background:transparent;border:0;border-top:1px solid var(--book-line);border-radius:0}
+body.authAdminSurface #contactAddModal .contactAddExtra summary{min-height:44px;padding-inline:5px}
+body.authAdminSurface #contactAddModal .adminModalActions,
+body.authAdminSurface #recentContactsModal .adminModalActions{padding-block-start:8px;border-top:1px solid var(--book-line)}
+body.authAdminSurface #downloadToolsModal .downloadToolRow{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:10px;min-height:68px;border-radius:15px}
+body.authAdminSurface #downloadToolsModal .downloadToolRow>div{display:grid;gap:3px;min-width:0}
+body.authAdminSurface #downloadToolsModal .downloadToolRow span{grid-column:auto}
+body.authAdminSurface #downloadToolsModal .downloadToolRow::after{grid-column:3;grid-row:1}
+body.authAdminSurface .folioChoiceMark{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#dbece1;color:#305948;grid-row:1}
+body.authAdminSurface .folioChoiceMark svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+body.authAdminSurface #importAllBtn .folioChoiceMark{background:#ede7f8;color:#5a4d78}
+body.authAdminSurface #importGuidePage .adminModalHeader{background:#e7ebf7}
+body.authAdminSurface #recentContactsModal .adminModalHeader{background:#e7ebf7}
+body.authAdminSurface #myProfileModal .adminModalHeader,
+body.authAdminSurface #contactReportModal .adminModalHeader{background:#ece8f3}
+body.authAdminSurface #login .authBrand{background:#e1ede5;border-radius:20px;padding:15px 12px;border:0}
+body.authAdminSurface #login .authBrand h1{font-size:clamp(21px,5.5vw,27px);margin-block:2px}
+body.authAdminSurface #login .authForm{padding:12px;background:var(--book-card);border:1px solid var(--book-line);border-radius:18px}
+body.authAdminSurface #login .authProgress:not([hidden]){margin:6px 2px}
+body.authAdminSurface #adminPanel .adminHeaderTop{background:#284d40;color:#fff;border-radius:17px;padding:11px}
+body.authAdminSurface #adminPanel .adminHeaderTop .folioEyebrow,
+body.authAdminSurface #adminPanel .adminHeaderTitle{color:#f2f7f0}
+body.authAdminSurface #adminPanel .adminHeaderTitle{font-size:25px}
+body.authAdminSurface #adminPanel .adminBackBtn{color:#fff;background:#395f50;border-color:#628275}
+body.authAdminSurface #adminPanel .adminTabs{border-bottom:1px solid var(--book-line);padding-block:4px;background:transparent}
+body.authAdminSurface #adminPanel .adminTabs .adminTabBtn{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;box-shadow:none}
+body.authAdminSurface #adminPanel .adminTabs .adminTabBtn.active{border-bottom-color:#3d785a;background:none}
+body.authAdminSurface #adminPanel .adminSystemGroup{border:1px solid var(--book-line);border-radius:15px;background:var(--book-card);padding:8px;margin-block:8px}
+body.authAdminSurface.book-standalone :is(.emailUpdateBrand,.privacyHeader){background:#e1ede5}
+@media(max-width:370px){body.authAdminSurface .adminModal .adminModalHeader{padding:8px}
+body.authAdminSurface #contactDetailSheet .contactDetailSecondaryActions{grid-template-columns:1fr}}
+body.authAdminSurface #downloadToolsModal .downloadToolRows{gap:8px;border:0}
+body.authAdminSurface #downloadToolsModal .downloadToolRow{background:#edf4eb;border:1px solid #d4e3d7;padding-inline:9px}
+body.authAdminSurface #downloadToolsModal #importAllBtn{background:#f1edf7;border-color:#e0d9eb}
+body.authAdminSurface #downloadToolsModal .downloadToolRow:disabled{background:#eef0ec}
+body.authAdminSurface #downloadToolsModal .downloadToolRow:hover:not(:disabled){border-color:#6c947d}
+body.authAdminSurface #contactAddModal .contactAddFormBody{display:contents}
+body.authAdminSurface #contactAddModal .contactAddReceipt{display:none}
+body.authAdminSurface #contactAddModal.manualFirstAdd .adminModalHeader{margin-bottom:8px}
+body.authAdminSurface #contactAddModal.manualFirstAdd .folioFormSection{border:0;background:transparent;padding:1px 2px 6px}
+body.authAdminSurface #contactAddModal.manualFirstAdd .folioFormSection>.folioEyebrow{display:none}
+body.authAdminSurface #contactAddModal.manualFirstAdd .contactAddEssentials{row-gap:9px}
+body.authAdminSurface #contactAddModal.manualFirstAdd .contactAddEssentials input{min-height:44px;border-radius:11px;background:var(--book-card)}
+body.authAdminSurface #contactAddModal.manualFirstAdd #contactAddPhone{direction:ltr;text-align:right}
+body.authAdminSurface #contactAddModal.manualFirstAdd .contactPickerBox.visible{margin:0 0 2px;padding:0 3px}
+body.authAdminSurface #contactAddModal.manualFirstAdd .contactPickerBtn{background:none;border:0;padding:5px 0;color:#315b46;box-shadow:none;min-height:44px;text-decoration:underline;text-underline-offset:3px;font-size:13px}
+body.authAdminSurface #contactAddModal.manualFirstAdd .contactAddExtra{margin-top:0}
+body.authAdminSurface #contactAddModal.manualFirstAdd #contactAddIntro{margin:5px 3px;background:none;padding:0;border:0;font-size:12px}
+body.authAdminSurface #contactAddModal.manualFirstAdd .adminModalActions{border:0;padding-block-start:4px}
+body.authAdminSurface #contactAddModal.manualFirstAdd.contactAddSent .contactAddFormBody{display:none}
+body.authAdminSurface #contactAddModal.manualFirstAdd.contactAddSent .contactAddReceipt{display:grid;justify-items:start;gap:7px;padding:10px 5px 4px}
+body.authAdminSurface #contactAddModal .contactAddReceipt h4,
+body.authAdminSurface #contactAddModal .contactAddReceipt p{margin:0}
+body.authAdminSurface #contactAddModal .contactAddReceipt h4{color:var(--book-ink);font-size:20px}
+body.authAdminSurface #contactAddModal .contactAddReceipt p{font-size:14px;color:var(--book-muted)}
+body.authAdminSurface #contactAddModal .contactAddReceiptMark{display:grid;place-items:center;width:42px;height:42px;border-radius:15px;background:#deeee3;color:#23563c;font-size:22px}
+body.authAdminSurface #contactAddModal .contactAddReceipt button{margin-top:8px;width:100%;min-height:44px}
+body.authAdminSurface #downloadToolsModal .toolModalHeader{background:none;padding:2px 2px 9px;margin:0 0 6px;border-bottom:1px solid var(--book-line);border-radius:0;align-items:center}
+body.authAdminSurface #downloadToolsModal .downloadToolRows{gap:7px}
+body.authAdminSurface #downloadToolsModal .downloadToolRows[hidden]{display:none}
+body.authAdminSurface #downloadToolsModal .downloadToolRow{min-height:71px;padding:9px 10px;grid-template-columns:38px minmax(0,1fr) 17px;text-align:start}
+body.authAdminSurface #downloadToolsModal #recentContactsBtn{background:#e6f0e7;border-color:#c7ddcd}
+body.authAdminSurface #downloadToolsModal #importAllBtn{background:var(--book-card);border-color:var(--book-line)}
+body.authAdminSurface #downloadToolsModal #importAllBtn .folioChoiceMark{background:#e9eaf1;color:#4e5871}
+body.authAdminSurface #downloadToolsModal .downloadToolRow .downloadRowArrow{width:17px;height:17px;fill:none;stroke:#537064;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.authAdminSurface #downloadToolsModal .downloadChooserFoot{margin:2px 2px 1px;color:var(--book-muted);font-size:12px}
+body.authAdminSurface #downloadToolsModal #downloadToolsLocked{margin:7px 0 2px;padding:12px;background:#f0ebdf;border:1px solid #e5dac3;color:#564b35;border-radius:13px}
+body.authAdminSurface #downloadToolsModal #downloadToolsLocked p{margin:4px 0 0}
+body.authAdminSurface #downloadToolsModal .usefulToolSurfaceCard{background:#FAF8F1;border-color:#D6DED2;color:#23382E}
+body.authAdminSurface #downloadToolsModal .toolModalHeader{border-color:#D6DED2}
+body.authAdminSurface #downloadToolsModal .adminModalTitle,
+body.authAdminSurface #downloadToolsModal .downloadToolRow{color:#23382E}
+body.authAdminSurface #downloadToolsModal .toolModalClose{background:#FFFEF9;border-color:#D6DED2;color:#23382E}
+body.authAdminSurface #downloadToolsModal #recentContactsBtn{background:#E5EDE0;border-color:#D6DED2}
+body.authAdminSurface #downloadToolsModal #importAllBtn{background:#FFFEF9;border-color:#D6DED2}
+body.authAdminSurface #downloadToolsModal .folioChoiceMark{background:#CFE0D0;color:#244B37}
+body.authAdminSurface #downloadToolsModal #importAllBtn .folioChoiceMark{background:#EDE8DA;color:#514733}
+body.authAdminSurface #downloadToolsModal .downloadToolRow span,
+body.authAdminSurface #downloadToolsModal .downloadChooserFoot{color:#49594E}
+body.authAdminSurface #downloadToolsModal .downloadRowArrow{stroke:#49594E}
+body.authAdminSurface #downloadToolsModal :is(button):focus-visible{outline-color:#386846}
+@media(forced-colors:active){}
+body.authAdminSurface #contactAddModal.manualFirstAdd #contactAddIntro{
+ margin:0 2px 12px;padding:8px 10px;border-radius:11px;background:#edf3ea;color:#3d5548;font-size:13px;line-height:1.45
+}
+@media(max-width:350px){}
+body.authAdminSurface :is(#recentContactsModal,#importGuidePage) :is(.usefulToolSurfaceCard,.guideCard){
+ background:#FAF8F1;border-color:#D6DED2;color:#23382E
+}
+body.authAdminSurface :is(#recentContactsModal,#importGuidePage) .toolModalHeader{background:none;border-bottom:1px solid #D6DED2;border-radius:0;padding:2px 0 9px;margin:0 0 10px}
+body.authAdminSurface :is(#recentContactsModal,#importGuidePage) :is(.adminModalTitle,.saveGuideSubheading){color:#23382E}
+body.authAdminSurface :is(#recentContactsModal,#importGuidePage) .toolModalClose{background:#FFFEF9;border-color:#D6DED2;color:#214737}
+body.authAdminSurface #recentContactsModal .toolModalIcon{display:none}
+body.authAdminSurface #recentContactsModal :is(.recentModalCount,.toolInfoDisclosure){background:transparent;border:0;margin:2px 0 6px;padding:0;color:#49594E}
+body.authAdminSurface #recentContactsModal .recentModalCount{font-weight:720;font-size:14px}
+body.authAdminSurface #recentContactsModal .toolInfoDisclosure summary{color:#49594E;font-size:12px;min-height:30px;padding-block:6px;cursor:pointer}
+body.authAdminSurface #recentContactsModal .recentModalSelectionBtn{background:#FFFEF9;border-color:#D6DED2;color:#214737;min-height:44px}
+body.authAdminSurface #recentContactsModal .recentContactOption{background:#FFFEF9;border-color:#D6DED2;min-height:56px;border-radius:12px}
+body.authAdminSurface #recentContactsModal .recentContactText small{color:#49594E}
+body.authAdminSurface #recentContactsModal .recentContactOption input:checked + .recentContactCheckmark{background:#214737;border-color:#214737;color:#FFFEF9}
+body.authAdminSurface #recentContactsModal .adminActionBtn{width:100%;min-height:46px}
+body.authAdminSurface #recentContactsModal .adminModalActions{border-color:#D6DED2}
+body.authAdminSurface #importGuidePage #guideBackBtn{width:auto;max-width:none;flex:0 0 auto;border-radius:13px;padding-inline:9px;min-height:44px;font-size:12px;white-space:nowrap}
+body.authAdminSurface #importGuidePage #guideBackBtn svg{display:none}
+body.authAdminSurface #importGuidePage #guideBackBtn span{display:inline}
+body.authAdminSurface #importGuidePage .guideCountBox{background:#E5EDE0;color:#23382E;text-align:start;font-size:14px;margin:0 0 9px}
+body.authAdminSurface #importGuidePage .finalGuideBtn{background:#214737;min-height:48px}
+body.authAdminSurface #importGuidePage .saveGuideSubheading{font-size:14px;line-height:1.3;margin:14px 0 4px}
+body.authAdminSurface #importGuidePage .guideHelp{border-color:#D6DED2;color:#23382E}
+body.authAdminSurface #importGuidePage .guideHelp p{color:#49594E}
+body.authAdminSurface #adminPanel .adminBackBtn{width:auto;min-height:44px;padding-inline:10px;gap:5px;white-space:nowrap}
+body.authAdminSurface #adminPanel .adminBackBtn span{display:inline;font-size:.78rem}
+body.authAdminSurface #adminPanel .adminBackBtn svg{width:16px;height:16px}
+body.authAdminSurface{ --next-ink:#23382e;--next-muted:#49594e;--next-line:#d6ded2;--next-paper:#faf8f1;--next-soft:#e7eee3;--next-pine:#214737; }
+body.authAdminSurface #departmentSheet .departmentSheetPanel{ padding-inline:18px;background:var(--next-paper); }
+body.authAdminSurface #departmentSheet .directorySheetHeader{ padding:4px 0 12px;margin:0;background:none;border-radius:0; }
+body.authAdminSurface #departmentSheet .directorySheetHeader h3{ font-size:25px;line-height:1.25; }
+body.authAdminSurface #departmentSheet .directorySheetHeader p{ color:var(--next-muted);font-size:13px; }
+body.authAdminSurface #departmentSheet .departmentSearchHeader{ background:var(--next-paper);padding-block:0 9px; }
+body.authAdminSurface #departmentSheet .departmentList{ display:flex;flex-direction:column;gap:0; }
+body.authAdminSurface #departmentSheet .departmentOption{ display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:62px;padding:10px 8px;margin:0;border:0;border-bottom:1px solid var(--next-line);border-radius:0;background:none;color:var(--next-ink);text-align:start;box-shadow:none; }
+body.authAdminSurface #departmentSheet .departmentOption > span{ display:block;min-width:0;overflow-wrap:anywhere;font-size:15px;font-weight:650; }
+body.authAdminSurface #departmentSheet .departmentOption > small{ flex:0 0 auto;min-width:28px;min-height:28px;border-radius:50%;background:var(--next-soft);color:var(--next-pine);font-size:12px; }
+body.authAdminSurface #departmentSheet .departmentInstitutes{ margin-bottom:5px;border-radius:12px;background:#eef1e8;border:1px solid var(--next-line); }
+body.authAdminSurface #departmentSheet .departmentOption .unitListHint{ display:block;margin:3px 0 0;padding:0;min-height:0;background:none;border:0;color:var(--next-muted);font-size:12px;line-height:1.45;font-weight:450;font-style:normal; }
+body.authAdminSurface #departmentSheet .departmentOption:hover{ background:var(--next-soft); }
+body.authAdminSurface #departmentSheet :is(.departmentListEmpty,.departmentResultsSummary){ color:var(--next-muted); }
+body.authAdminSurface #departmentSheet :is(.directorySheetClose,#clearDepartmentSearchBtn){ min-width:44px;min-height:44px; }
+body.authAdminSurface :is(#contactAddModal,#myProfileModal,#contactReportModal,#adminEditModal,#adminManagerModal,#adminReasonModal) .adminModalCard,
+body.authAdminSurface :is(#contactAddModal,#myProfileModal) .usefulToolSurfaceCard{ background:var(--next-paper);border-color:var(--next-line); }
+body.authAdminSurface :is(#contactAddModal,#myProfileModal,#contactReportModal,#adminEditModal,#adminManagerModal,#adminReasonModal) .adminModalHeader{ align-items:flex-start;margin:0 0 14px;padding:1px 0 12px;background:none;border:0;border-bottom:1px solid var(--next-line);border-radius:0; }
+body.authAdminSurface :is(#contactAddModal,#myProfileModal,#contactReportModal,#adminEditModal,#adminManagerModal,#adminReasonModal) .adminModalTitle{ font-size:23px;line-height:1.3;color:var(--next-ink); }
+body.authAdminSurface :is(#contactAddModal,#myProfileModal) .toolModalIcon{ display:none; }
+body.authAdminSurface :is(#contactAddModal,#myProfileModal) .folioFormSection{ border:0;border-radius:0;background:none;padding:0; }
+body.authAdminSurface :is(#contactAddModal,#myProfileModal,#contactReportModal,#adminEditModal,#adminManagerModal,#adminReasonModal) :is(.adminFormField label,.adminFormNote,.contactAddNote,.adminReasonIntro){ color:var(--next-muted);line-height:1.5; }
+body.authAdminSurface :is(#contactAddModal,#myProfileModal,#contactReportModal,#adminEditModal,#adminManagerModal,#adminReasonModal) .adminFormField :is(input,select,textarea){ border-radius:11px;border-color:#b9c9b7;color:var(--next-ink);background:#fffef9;text-align:start;font-size:16px; }
+body.authAdminSurface :is(#contactAddModal,#myProfileModal,#contactReportModal,#adminEditModal,#adminManagerModal,#adminReasonModal) :is(input,textarea)::placeholder{ color:#657062;opacity:1; }
+body.authAdminSurface :is(#contactAddModal,#myProfileModal,#contactReportModal,#adminEditModal,#adminManagerModal,#adminReasonModal) .adminModalActions{ gap:8px; }
+body.authAdminSurface :is(#contactAddModal,#myProfileModal,#contactReportModal) .adminModalActions > .primary{ border-radius:12px;min-height:48px; }
+body.authAdminSurface #contactReportModal .contactReportSubject{ background:#e7eee3;border:0;border-radius:10px;padding:9px 11px;margin-bottom:15px;color:var(--next-ink); }
+body.authAdminSurface #contactReportModal #contactReportDetails{ min-height:96px; }
+body.authAdminSurface #myProfileModal #myProfileAccountDetails{ margin-top:15px;border-top:1px solid var(--next-line);padding-top:6px; }
+body.authAdminSurface #myProfileModal .myProfileReadOnly{ color:var(--next-muted);background:#eef1e8; }
+body.authAdminSurface #contactAddModal .contactAddReceipt{ text-align:start; }
+body.authAdminSurface #contactAddModal .contactAddReceipt h4{ font-size:24px;line-height:1.3; }
+body.authAdminSurface #contactAddModal .contactAddReceipt p{ color:var(--next-muted);font-size:14px;line-height:1.6; }
+body.authAdminSurface #downloadToolsModal .toolModalHeader{ padding:2px 0 12px;margin-bottom:12px;border-radius:0;background:none;border-bottom:1px solid var(--next-line); }
+body.authAdminSurface #downloadToolsModal .downloadToolRow{ min-height:74px;background:#fffef9;border-color:var(--next-line);border-radius:12px; }
+body.authAdminSurface #downloadToolsModal .downloadToolRow:first-child{ background:#e7eee3; }
+body.authAdminSurface #downloadToolsModal .downloadToolRow strong{ font-size:15px;color:var(--next-ink); }
+body.authAdminSurface #downloadToolsModal .downloadToolRow span{ color:var(--next-muted); }
+body.authAdminSurface #recentContactsModal :is(.toolInfoDisclosure summary,.recentModalSelectionBtn){ min-height:44px; }
+body.authAdminSurface #recentContactsModal .recentContactText :is(strong,small){ color:var(--next-muted);overflow-wrap:anywhere; }
+body.authAdminSurface #importGuidePage .guideCard{ border-radius:19px;background:var(--next-paper); }
+body.authAdminSurface #importGuidePage .guideCountBox{ background:none;border:0;padding:5px 0;margin-bottom:14px;color:var(--next-ink); }
+body.authAdminSurface #importGuidePage .guideHelp summary{ min-height:44px;color:var(--next-pine); }
+body.authAdminSurface #importGuidePage #finalGuideBtn{ border-radius:12px;min-height:48px; }
+body.authAdminSurface #login :is(.authStageBack,.authTextAction,.authRecoverySecondary,.passwordToggle){ min-height:44px; }
+body.authAdminSurface #login .passwordToggle{ min-width:44px;height:44px;padding:4px 8px;border-radius:10px;color:var(--next-pine); }
+body.authAdminSurface #login :is(.authModeDescription,.authChoiceHint,.authModeNote,.authRegistrationDetailsStep p,.verificationInboxHint){ color:var(--next-muted);line-height:1.55; }
+body.authAdminSurface #login .selectedAuthEmail{ border-radius:10px;background:#edf1e8;color:var(--next-ink);overflow-wrap:anywhere; }
+body.authAdminSurface #login :is(.passwordRecoveryWaiting,.verificationHelpDisclosure,.authRecoveryAlternatives){ border-color:var(--next-line);background:none; }
+body.authAdminSurface #login :is(.verificationHelpDisclosure summary,.verificationHelpDisclosure button,.passwordRecoveryPanel button){ min-height:44px; }
+body.authAdminSurface #login .authRecoverySupport a{ display:inline-flex;align-items:center;min-height:44px; }
+body.authAdminSurface #login .authTextAction{ padding-inline:6px; }
+body.authAdminSurface #login :is(.authNoticeCard,.passwordRecoveryWaiting){ border-radius:13px; }
+body.authAdminSurface #provisionalAccessCard{ border-color:#c5d2c4;background:#eef1e8;color:var(--next-ink); }
+body.authAdminSurface #provisionalAccessCard p,
+body.authAdminSurface #provisionalAccessCard small{ color:var(--next-muted); }
+body.authAdminSurface #provisionalAccessCard button{ min-height:44px;border-radius:10px;color:var(--next-pine);background:#fffef9;border:1px solid #c5d2c4; }
+body.authAdminSurface #adminPanel :is(.adminInboxRow,.adminPersonRow){ min-height:68px;padding:11px 5px;gap:10px; }
+body.authAdminSurface #adminPanel :is(.adminInboxRowContent,.adminPersonRowContent){ min-width:0; }
+body.authAdminSurface #adminPanel :is(.adminInboxRowContent,.adminPersonRowContent) > span{ white-space:normal;overflow-wrap:anywhere;font-size:12.5px;line-height:1.5;color:var(--next-muted); }
+body.authAdminSurface #adminPanel .adminMiniStatus{ max-width:130px;white-space:normal;line-height:1.4;color:var(--next-pine);background:#e7eee3; }
+body.authAdminSurface #adminPanel .adminPersonRowState{ flex:0 0 auto;max-width:34%; }
+body.authAdminSurface #adminPanel .adminQueueEmpty{ margin:10px 0;padding:24px 14px;background:#fffef9;border:1px solid var(--next-line);border-radius:14px; }
+body.authAdminSurface #adminPanel .adminHomeMetrics{ gap:8px; }
+body.authAdminSurface #adminPanel .adminMetric{ background:none;border:0;border-top:1px solid var(--next-line);border-radius:0; }
+body.authAdminSurface #adminPanel .adminMorePage{ gap:14px; }
+body.authAdminSurface #adminPanel :is(.adminHealthCard,.adminSystemSection,.adminSystemGroup){ padding:14px 12px;background:#fffef9;border:1px solid var(--next-line);border-radius:14px; }
+body.authAdminSurface #adminPanel :is(.adminHealthCard,.adminSystemSection,.adminSystemGroup) h3{ color:var(--next-ink);font-size:16px; }
+body.authAdminSurface #adminPanel .adminSystemGroup:first-child{ border-color:#b9c9b7;background:#f1f4e9; }
+body.authAdminSurface #adminPanel .adminSystemLinkRow{ min-height:62px;border:0;border-bottom:1px solid var(--next-line);border-radius:0;background:none;box-shadow:none; }
+body.authAdminSurface #adminPanel .adminSystemLinkRow:last-child{ border-bottom:0; }
+body.authAdminSurface #adminPanel :is(.adminSystemLinkRow,.adminHealthRow) small{ color:var(--next-muted);font-size:12.5px;line-height:1.5; }
+body.authAdminSurface #adminPanel .adminHealthRow{ padding-block:10px; }
+body.authAdminSurface #adminPanel .adminSystemProblemStatus{ color:#71532e;line-height:1.6; }
+body.authAdminSurface #adminFocusSheet .adminFocusSheetPanel{ background:var(--next-paper); }
+body.authAdminSurface #adminFocusSheet .adminFocusSection{ padding:12px 0;background:none;border:0;border-top:1px solid var(--next-line);border-radius:0; }
+body.authAdminSurface #adminFocusSheet .adminFocusSection :is(p,small){ color:var(--next-muted); }
+body.authAdminSurface #adminFocusSheet .adminAdvancedActions{ margin-top:18px;border-top:1px solid var(--next-line); }
+body.authAdminSurface #adminConfirmModal .adminConfirmModalCard{ border-radius:18px;background:var(--next-paper); }
+body.authAdminSurface #adminConfirmModal .adminModalActions{ display:grid;grid-template-columns:1fr 1fr;gap:10px; }
+body.authAdminSurface #adminConfirmModal .adminActionBtn{ min-height:46px; }
+body.authAdminSurface #monthlyInternsWorkbookInput[hidden],
+body.authAdminSurface #pharmacologyFileInput[hidden]{ display:none; }
+body.authAdminSurface :is(#monthlyInternsAdminModal,#pharmacologyAdminModal) .adminModalCard{ background:var(--next-paper);border-color:var(--next-line); }
+body.authAdminSurface :is(#monthlyInternsAdminModal,#pharmacologyAdminModal) .adminModalHeader{ padding:0 0 12px;background:none;border-radius:0;border-bottom:1px solid var(--next-line); }
+body.authAdminSurface :is(#monthlyInternsAdminModal,#pharmacologyAdminModal) .adminModalTitle{ font-size:23px;color:var(--next-ink); }
+body.authAdminSurface :is(#monthlyInternsAdminModal,#pharmacologyAdminModal) :is(.adminImportIntroText,.pharmacologyImportHelp,.internImportIntro p,.internAccessBoundary span,.internCurrentList span){ color:var(--next-muted);line-height:1.55;font-size:13px; }
+body.authAdminSurface #monthlyInternsAdminModal .internImportIntro{ display:block;padding:4px 0 12px;border:0;border-radius:0;background:none; }
+body.authAdminSurface #monthlyInternsAdminModal .internImportSafetyIcon{ display:none; }
+body.authAdminSurface #monthlyInternsAdminModal .internImportIntro h4{ color:var(--next-ink);font-size:16px;margin-bottom:5px; }
+body.authAdminSurface #monthlyInternsAdminModal :is(.internAccessBoundary,.internCurrentList){ padding:10px 12px;border-radius:10px;border-color:var(--next-line);background:#eef1e8;color:var(--next-ink); }
+body.authAdminSurface #monthlyInternsAdminModal .internPreviewSummary{ border:0;border-radius:0;background:none;padding:4px 0 12px; }
+body.authAdminSurface #monthlyInternsAdminModal .internPreviewRow{ padding:11px 8px;gap:12px;color:var(--next-ink);background:#fffef9; }
+body.authAdminSurface #monthlyInternsAdminModal .internPreviewRow strong{ white-space:normal;overflow-wrap:anywhere; }
+body.authAdminSurface #monthlyInternsAdminModal .internPreviewRow span{ color:var(--next-muted); }
+body.authAdminSurface #monthlyInternsAdminModal .internChooseFileBtn{ min-height:48px;border-radius:12px; }
+body.authAdminSurface #pharmacologyAdminModal #pharmacologyChooseFile{ width:100%;min-height:48px;margin-block:4px 8px;background:var(--next-pine);color:#fffef9;border:1px solid var(--next-pine);border-radius:12px; }
+body.authAdminSurface #pharmacologyAdminModal :is(.pharmacologyManualEntry,.pharmacologyPrompt){ border:0;border-top:1px solid var(--next-line);margin-block:8px;padding:0;background:none; }
+body.authAdminSurface #pharmacologyAdminModal summary{ min-height:44px;padding-block:10px;color:var(--next-pine);font-size:13px;font-weight:600;cursor:pointer; }
+body.authAdminSurface #pharmacologyAdminModal .pharmacologyJson{ font-size:14px;line-height:1.6;border:1px solid #b9c9b7;border-radius:11px;background:#fffef9;color:var(--next-ink); }
+body.authAdminSurface #pharmacologyAdminModal :is(#pharmacologyPreviewBtn,#pharmacologyPublishBtn,#pharmacologyCopyPrompt){ min-height:44px; }
+body.authAdminSurface #pharmacologyAdminModal .pharmacologyReviewLabel{ padding:12px;border:1px solid #b9c9b7;border-radius:12px;background:#eef1e8;color:var(--next-ink); }
+body.authAdminSurface #pharmacologyAdminModal [hidden]{ display:none; }
+body.authAdminSurface.book-email .card{ border-color:var(--next-line);border-radius:18px; }
+body.authAdminSurface.book-email input{ text-align:start;min-height:48px;border-color:#b9c9b7;border-radius:11px; }
+body.authAdminSurface.book-email :is(p,label){ color:var(--next-muted);line-height:1.6; }
+body.authAdminSurface.book-email button{ min-height:48px;border-radius:12px; }
+body.authAdminSurface :is(.adminModal,.directorySheet):not(#contactDetailSheet) :is(.adminModalClose,.toolModalClose,.directorySheetClose){ min-width:44px;min-height:44px;width:44px;height:44px; }
+body.authAdminSurface :is(.adminModal,.directorySheet):not(#contactDetailSheet) summary{ min-height:44px; }
+body.authAdminSurface :is(.adminModal,.directorySheet) :is(button,a,input,select,textarea,summary):focus-visible{ outline:3px solid #386846;outline-offset:2px; }
+@media(max-width:350px){body.authAdminSurface #departmentSheet .departmentSheetPanel{ padding-inline:14px; }
+body.authAdminSurface #adminPanel .adminMiniStatus{ max-width:95px;font-size:11.5px; }
+body.authAdminSurface #adminPanel :is(.adminInboxRow,.adminPersonRow){ gap:6px; }}
+body.authAdminSurface #adminPanel .adminRetryBtn{min-height:44px;width:auto;margin:8px 0 0;padding:8px 16px;background:#e7eee3;color:#214737;border:1px solid #c5d2c4;border-radius:10px;box-shadow:none;font-size:13px}
+body.authAdminSurface #adminPanel .adminLoadingCard{padding:24px 14px;border:1px solid #d6ded2;border-radius:14px;background:#fffef9;color:#49594e;font-size:14px}
+body.authAdminSurface #departmentSheet .departmentOption:not(.departmentInstitutes){background:transparent;color:#23382e;border-radius:0}
+body.authAdminSurface #departmentSheet .departmentList .departmentInstitutes{background:#eef1e8;color:#23382e;border:1px solid #d6ded2;border-radius:12px}
+body.authAdminSurface #adminPanel .adminSystemGroup :is(.adminInternsSystemCard,.adminPharmacologySystemCard){padding:0;margin:0;border:0;border-radius:0;background:none}
+body.authAdminSurface :is(#recentContactsModal,#myProfileModal) .toolModalSubtitle,
+body.authAdminSurface #recentContactsExplanation{color:#49594e}
+body.authAdminSurface #adminPanel .adminMoreSection summary small{color:#49594e}
+body.authAdminSurface #adminFocusSheet :is(.adminFocusInfo dt,.adminPersonSectionHeader p,.adminPersonSectionMeta){color:#49594e}
+body.authAdminSurface #adminFocusSheet .adminAdvancedActions > p{color:#71532e}
+body.authAdminSurface #adminConfirmMessage{color:#49594e}
+body.authAdminSurface #monthlyInternsAdminModal :is(.internImportProgress,.internImportSuccess,.internPreviewStats) :is(span,p){color:#49594e}
+body.authAdminSurface #login .authFieldFeedback{ margin: 7px 0 0; padding: 8px 10px; text-align: start; font-size: 14px; line-height: 1.5; color: #8c2530; background: #fff2ed; border-color: #d8a5a5; }
+body.authAdminSurface #login input[aria-invalid="true"],
+body.authAdminSurface #login select[aria-invalid="true"]{ outline: 2px solid #a7444c; outline-offset: 2px; }
+body.authAdminSurface .adminUsageDisclosure { padding: 14px 0; border-top: 1px solid #d6ded2; text-align: start; }
+body.authAdminSurface .adminUsageDisclosure summary { min-height: 44px; cursor: pointer; color: #214737; font-weight: 600; }
+body.authAdminSurface .adminUsageDisclosure .adminHomeMetrics { display: block; margin: 0; border: 0; background: transparent; padding: 0; }
+body.authAdminSurface .adminUsageDisclosure .adminHomeMetric { display: flex; flex-direction: row-reverse; justify-content: space-between; width: 100%; min-height: 44px; border: 0; border-top: 1px solid #d6ded2; border-radius: 0; background: transparent; padding: 10px 2px; box-shadow: none; }
+body.authAdminSurface .adminUsageDisclosure .adminHomeMetric strong { font-size: 16px; }
+/* Contrast verified on the actual main-based screens, including placeholders. */
+body.authAdminSurface #login input::placeholder,
+body.authAdminSurface #login textarea::placeholder { color:#56655a;opacity:1; }
+body.authAdminSurface #adminPanel #adminSummary,
+body.authAdminSurface #adminPanel .adminHealthCard time,
+body.authAdminSurface #adminPanel .adminMoreManager span { color:#49594e;font-size:13px; }
+body.authAdminSurface #monthlyInternsAdminModal .internCurrentList small { color:#49594e;font-size:13px; }
+body.authAdminSurface #adminPanel .adminBackBtn span { color:inherit; }
+body.authAdminSurface #login .authRoutingLabel { color:#49594e; }
+
+/* Read-only access status in Account, including outside the management surface. */
+#accountAccessStatus { margin:6px 0 0;color:#36584c;font-size:13px;font-weight:600;line-height:1.5; }
+#accountMenu .accountMenuLabel { color:#49594e; }
+body.authAdminSurface.book-email .card input[aria-invalid="true"] { border-color:#a7444c;outline:2px solid #a7444c;outline-offset:2px; }
+
+/* Audit details remain legible when the activity list and quiet health state
+   become populated after management actions. Protected base styles stay intact. */
+body.authAdminSurface #adminFocusSheet .adminMoreRow :is(span,time),
+body.authAdminSurface #adminPanel .adminSystemQuietState small{color:#49594e;font-size:12px}
+
+body.authAdminSurface .adminSystemQuickFix{margin-block:12px;color:#49594e;font-size:13px;line-height:1.6}

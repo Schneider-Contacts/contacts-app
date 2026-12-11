@@ -1,0 +1,133 @@
+/* Search results and contact detail only — Paper & Pine, candidate 1. */
+#app #list .searchContactRow {
+  display:flex;flex-direction:column;gap:0;margin:0;padding:6px 0 8px;
+  overflow:visible;border:0;border-bottom:1px solid #d6ded2;border-radius:0;
+  background:transparent;box-shadow:none;
+}
+#app #list .searchContactRow:first-child { border-top:1px solid #d6ded2; }
+#app #list .searchContactRow:last-child { border-bottom:1px solid #d6ded2; }
+#app #list .searchContactRow .contactRowMain {
+  display:block;flex:initial;width:100%;min-width:0;min-height:44px;
+  padding:2px 5px 6px;margin:0;border:0;border-radius:9px;text-align:start;
+  color:#23382e;background:transparent;box-shadow:none;
+}
+#app #list .searchContactRow .contactRowContent { display:grid;gap:2px;min-width:0; }
+#app #list .searchContactRow .contactName {
+  display:block;overflow:visible;text-overflow:clip;white-space:normal;
+  overflow-wrap:anywhere;font-size:17.5px;line-height:1.28;font-weight:780;color:#23382e;
+}
+#app #list .searchContactRow .searchContactDepartment {
+  display:block;overflow-wrap:anywhere;font-size:13.5px;line-height:1.35;font-weight:650;color:#3f594b;
+}
+#app #list .searchContactRow .searchContactFacts {
+  display:flex;align-items:baseline;justify-content:space-between;gap:5px 12px;flex-wrap:wrap;
+  color:#49594e;font-size:13px;line-height:1.4;
+}
+#app #list .searchContactRow .searchContactRole { min-width:0;overflow-wrap:anywhere;font-weight:500; }
+#app #list .searchContactRow .contactRowPhone {
+  margin:0;margin-inline-start:auto;width:auto;font-size:13px;line-height:1.4;font-weight:600;
+  color:#49594e;white-space:nowrap;font-variant-numeric:tabular-nums;unicode-bidi:isolate;
+}
+#app #list .searchContactRow .contactRowActions {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;
+  flex:initial;padding:0 4px;border:0;
+}
+#app #list .searchContactRow .contactIconAction {
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  width:100%;min-width:0;height:44px;min-height:44px;margin:0;padding:5px 7px;
+  border:1px solid #c5d2c4;border-radius:11px;color:#214737;background:#fffef9;
+  box-shadow:none;font-size:12.5px;line-height:1.2;font-weight:700;text-decoration:none;
+}
+#app #list .searchContactRow .contactIconAction svg {
+  width:17px;height:17px;flex:0 0 17px;fill:none;stroke:currentColor;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+#app #list .searchContactRow .contactIconAction.call { color:#fffef9;background:#214737;border-color:#214737; }
+#app #list .searchContactRow .contactIconAction.whatsapp { color:#214737;background:#e7eee3; }
+#app #list .searchContactRow :is(.contactRowMain,.contactIconAction):focus-visible {
+  outline:3px solid #386846;outline-offset:2px;
+}
+#app #list .searchContactRow .contactRowMain:hover { background:#edf1e6; }
+#app #list .searchContactRow .contactIconAction:not(:disabled):hover { border-color:#214737;filter:brightness(.97); }
+#app #list .searchContactRow .contactIconAction:disabled {
+  opacity:1;color:#536458;background:#edeFE7;border-color:#d6ded2;cursor:default;
+}
+
+/* One quiet sheet, with identity first and three equivalent communication targets. */
+#contactDetailSheet .contactDetailPanel {
+  width:min(100%,560px);max-height:min(88dvh,740px);padding:8px 20px max(20px,env(safe-area-inset-bottom));
+  background:#faf8f1;border-color:#d6ded2;border-radius:24px 24px 0 0;
+}
+#contactDetailSheet .directorySheetHandle { width:34px;background:#b9c9b7;margin:0 auto 12px; }
+#contactDetailSheet .directorySheetHeader {
+  align-items:flex-start;gap:12px;margin:0;padding:0;background:none;border-radius:0;
+}
+#contactDetailSheet .folioIdentity { flex:1;min-width:0; }
+#contactDetailSheet .folioEyebrow { font-size:11.5px;line-height:1.4;font-weight:650;letter-spacing:0;color:#49594e; }
+#contactDetailSheet .directorySheetHeader h3 {
+  color:#23382e;margin:3px 0 0;font-size:clamp(24px,6.3vw,30px);line-height:1.22;font-weight:780;
+  overflow-wrap:anywhere;
+}
+#contactDetailSheet .directorySheetClose {
+  display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;
+  margin:0;padding:0;border:1px solid #c5d2c4;border-radius:50%;color:#214737;background:#fffef9;
+}
+#contactDetailSheet .contactDetailEnglishName { font-size:13px;line-height:1.4;color:#49594e;overflow-wrap:anywhere; }
+#contactDetailSheet .contactDetailMeta {
+  display:grid;gap:3px;margin:7px 0 16px;padding:0;border-radius:0;background:none;color:#3f594b;
+}
+#contactDetailSheet .contactDetailDepartment { color:#3f594b;font-size:15px;line-height:1.4;font-weight:650;overflow-wrap:anywhere; }
+#contactDetailSheet .contactDetailRole { color:#49594e;font-size:14px;line-height:1.4;font-weight:500;overflow-wrap:anywhere; }
+#contactDetailSheet .contactDetailCommunication { display:grid;gap:12px;margin:0; }
+#contactDetailSheet .contactDetailPhoneGroup { display:grid;gap:10px;padding:0;background:none;border:0;border-radius:0; }
+#contactDetailSheet .contactDetailNumber {
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:0;margin:0;color:#23382e;font-size:21px;font-weight:700;line-height:1.3;
+}
+#contactDetailSheet .folioContactLabel { color:#49594e;font-size:12px;font-weight:600; }
+#contactDetailSheet #contactDetailPhone { font-variant-numeric:tabular-nums;unicode-bidi:isolate; }
+#contactDetailSheet .contactDetailPrimaryActions {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0;
+}
+#contactDetailSheet .contactDetailPrimaryActions .contactDetailAction {
+  display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;
+  height:46px;min-height:46px;margin:0;padding:5px 7px;border:1px solid #c5d2c4;border-radius:11px;
+  box-shadow:none;background:#fffef9;color:#214737;font-size:12.5px;line-height:1.2;font-weight:700;
+}
+#contactDetailSheet .contactDetailPrimaryActions .contactDetailAction svg { width:17px;height:17px;flex:0 0 17px; }
+#contactDetailSheet .contactDetailPrimaryActions #contactDetailCall { color:#fffef9;background:#214737;border-color:#214737; }
+#contactDetailSheet .contactDetailPrimaryActions #contactDetailWhatsapp { color:#214737;background:#e7eee3; }
+#contactDetailSheet .contactDetailPrimaryActions :is([aria-disabled="true"],:disabled) {
+  opacity:1;color:#536458;background:#edefe7;border-color:#d6ded2;cursor:default;
+}
+#contactDetailSheet .contactDetailEmailRow {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:0 0 11px;margin:0;border-bottom:1px solid #d6ded2;
+}
+#contactDetailSheet .contactDetailEmailRow[hidden] { display:none; }
+#contactDetailSheet #contactDetailEmailText { color:#49594e;font-size:13.5px;overflow-wrap:anywhere;min-width:0; }
+#contactDetailSheet #contactDetailEmail { color:#214737;min-height:44px;background:none;border:0;padding:4px 7px;font-size:13px; }
+#contactDetailSheet .contactDetailSecondaryActions {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:15px 0 0;padding:11px 0 0;
+  border-top:1px solid #d6ded2;
+}
+#contactDetailSheet .contactDetailEmailRow:not([hidden]) + .contactDetailSecondaryActions { border-top:0; }
+#contactDetailSheet .contactDetailSecondaryActions .folioEyebrow { grid-column:1/-1; }
+#contactDetailSheet .contactDetailSecondaryActions button,
+#contactDetailSheet .contactDetailSecondaryActions button:first-of-type {
+  grid-column:auto;justify-content:center;min-height:44px;padding:7px 8px;margin:0;gap:0;
+  color:#3f594b;background:none;border:0;border-radius:9px;font-size:13px;font-weight:600;
+}
+#contactDetailSheet .contactDetailSecondaryActions button svg { display:none; }
+#contactDetailSheet .contactDetailSecondaryActions button:hover { background:#e7eee3; }
+#contactDetailSheet :is(a,button):focus-visible { outline:3px solid #386846;outline-offset:2px; }
+#contactDetailSheet #contactDetailName:focus-visible { outline:0; }
+#contactDetailSheet .userRequestStatus { color:#3f594b;font-size:13px;line-height:1.5;overflow-wrap:anywhere; }
+@media(max-width:350px) {
+  #app #list .searchContactRow .contactName { font-size:17px; }
+  #app #list .searchContactRow .contactRowActions { gap:5px; }
+  #app #list .searchContactRow .contactIconAction { padding-inline:4px;gap:4px;font-size:12px; }
+  #contactDetailSheet .contactDetailPanel { padding-inline:16px; }
+  #contactDetailSheet .contactDetailPrimaryActions { gap:5px; }
+  #contactDetailSheet .contactDetailPrimaryActions .contactDetailAction { padding-inline:4px;gap:4px;font-size:12px; }
+}

@@ -1,0 +1,197 @@
+/* Integrated candidate: task-specific inner screens. The approved Home is unchanged. */
+:root { --next-ink:#23382e;--next-muted:#49594e;--next-line:#d6ded2;--next-paper:#faf8f1;--next-soft:#e7eee3;--next-pine:#214737; }
+
+/* Unit selection is a directory, with explicit descriptions for the two institute lists. */
+#departmentSheet .departmentSheetPanel { padding-inline:18px;background:var(--next-paper); }
+#departmentSheet .directorySheetHeader { padding:4px 0 12px;margin:0;background:none;border-radius:0; }
+#departmentSheet .directorySheetHeader h3 { font-size:25px;line-height:1.25; }
+#departmentSheet .directorySheetHeader p { color:var(--next-muted);font-size:13px; }
+#departmentSheet .departmentSearchHeader { background:var(--next-paper);padding-block:0 9px; }
+#departmentSheet .departmentList { display:flex;flex-direction:column;gap:0; }
+#departmentSheet .departmentOption { display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:62px;padding:10px 8px;margin:0;border:0;border-bottom:1px solid var(--next-line);border-radius:0;background:none;color:var(--next-ink);text-align:start;box-shadow:none; }
+#departmentSheet .departmentOption > span { display:block;min-width:0;overflow-wrap:anywhere;font-size:15px;font-weight:650; }
+#departmentSheet .departmentOption > small { flex:0 0 auto;min-width:28px;min-height:28px;border-radius:50%;background:var(--next-soft);color:var(--next-pine);font-size:12px; }
+#departmentSheet .departmentInstitutes { margin-bottom:5px;border-radius:12px;background:#eef1e8;border:1px solid var(--next-line); }
+#departmentSheet .departmentOption .unitListHint { display:block;margin:3px 0 0;padding:0;min-height:0;background:none;border:0;color:var(--next-muted);font-size:12px;line-height:1.45;font-weight:450;font-style:normal; }
+#departmentSheet .departmentOption:hover { background:var(--next-soft); }
+#departmentSheet :is(.departmentListEmpty,.departmentResultsSummary) { color:var(--next-muted); }
+#departmentSheet :is(.directorySheetClose,#clearDepartmentSearchBtn) { min-width:44px;min-height:44px; }
+
+/* Filtered books keep their hospital/unit grouping; rows share the working actions. */
+#app #activeDirectoryFilter { gap:7px; }
+#app #activeDirectoryFilter select { color:var(--next-ink);min-height:44px;border-color:#c5d2c4; }
+#app #list .laboratoryResultGroupHeading { margin:14px 0 0;padding:7px 4px;background:#e7eee3;color:var(--next-pine);border:0;border-radius:8px;font-size:13px; }
+#app #list .laboratoryResultGroupHeading small { color:var(--next-pine);background:transparent; }
+
+/* Monthly rosters are reading surfaces, not cards nested inside another card. */
+#app :is(#monthlyInternsView,#pharmacologyView) .monthlyInternsViewHeader { align-items:center;min-height:76px;padding:9px 0 12px;border-radius:0;border-bottom:1px solid var(--next-line);background:transparent; }
+#app :is(#monthlyInternsView,#pharmacologyView) .monthlyInternsViewHeading h2 { font-size:24px;line-height:1.25;color:var(--next-ink); }
+#app :is(#monthlyInternsView,#pharmacologyView) .monthlyInternsViewHeading p { color:var(--next-muted);font-size:13px; }
+#app :is(#monthlyInternsView,#pharmacologyView) :is(.monthlyInternsViewBack,.pharmacologyRefresh) { width:44px;min-width:44px;height:44px;min-height:44px;color:var(--next-pine);background:#fffef9;border:1px solid #c5d2c4;border-radius:50%; }
+#app .monthlyInternsSearch { margin-block:12px; }
+#app #monthlyInternsView :is(.monthlyInternsFreshnessHint,.monthlyInternsStatus) { color:var(--next-muted);font-size:13px;line-height:1.55; }
+#app #monthlyInternsStatus:not([hidden]) { display:grid;gap:8px;justify-items:start;text-align:start;padding:17px 12px;border:1px solid var(--next-line);border-radius:14px;background:#fffef9; }
+#app #monthlyInternsStatus[hidden] { display:none; }
+#app #monthlyInternsStatus strong { font-size:15px;color:var(--next-ink); }
+#app #monthlyInternsStatus .monthlyInternsRetry { min-height:44px;width:auto;margin:0;padding:8px 16px;border:1px solid #c5d2c4;border-radius:10px;background:var(--next-soft);color:var(--next-pine);box-shadow:none;font-size:13px; }
+#app .monthlyInternsView .monthlyInternDepartmentHeader { background:#eef1e8;border:0;border-radius:8px;padding:7px 8px;margin-top:15px;color:#3f594b; }
+#app .monthlyInternsView .monthlyInternDepartmentHeader h3 { font-size:13px;color:#3f594b; }
+#app #monthlyInternsView .monthlyInternItem { padding-block:12px;border-color:var(--next-line); }
+#app #monthlyInternsView .monthlyInternContent strong { white-space:normal;overflow-wrap:anywhere;line-height:1.4;font-size:16px; }
+#app #monthlyInternsView :is(.monthlyInternPhone,.monthlyInternSecondaryActions button) { color:var(--next-muted); }
+#app #monthlyInternsView .monthlyInternActions :is(a,button) { min-width:44px;min-height:44px; }
+#app #monthlyInternsView .monthlyInternSecondaryActions button { min-height:44px; }
+#app #pharmacologyView .pharmacologyDateControls { display:flex;align-items:center;gap:6px;margin-block:14px 12px;padding:0;background:none;border:0; }
+#app #pharmacologyView .pharmacologyDateControls input { flex:1;min-width:0;width:auto;min-height:44px;margin:0;background:#fffef9;border-color:#c5d2c4;font-size:14px;color:var(--next-ink); }
+#app #pharmacologyView .pharmacologyDateControls button { flex:0 0 auto;min-width:44px;min-height:44px;margin:0;padding:6px;border-color:#c5d2c4;background:#fffef9;color:var(--next-pine); }
+#app #pharmacologyView #pharmacologyTodayBtn[aria-current] { background:var(--next-soft);border-color:#97ae95; }
+#app #pharmacologyView .pharmacologyCard { background:#fffef9;border:1px solid var(--next-line);border-inline-start:3px solid #75916d;border-radius:13px;padding:13px 10px;color:var(--next-ink); }
+#app #pharmacologyView .pharmacologyCard :is(small,p,.pharmacologyMeta) { color:var(--next-muted); }
+#app #pharmacologyView .pharmacologyStatus,#app #pharmacologyStatus { color:var(--next-muted);font-size:13px;line-height:1.6; }
+
+/* Editing surfaces: one heading, fields, then the decision. */
+:is(#contactAddModal,#myProfileModal,#contactReportModal,#adminEditModal,#adminManagerModal,#adminReasonModal) .adminModalCard,
+:is(#contactAddModal,#myProfileModal) .usefulToolSurfaceCard { background:var(--next-paper);border-color:var(--next-line); }
+:is(#contactAddModal,#myProfileModal,#contactReportModal,#adminEditModal,#adminManagerModal,#adminReasonModal) .adminModalHeader { align-items:flex-start;margin:0 0 14px;padding:1px 0 12px;background:none;border:0;border-bottom:1px solid var(--next-line);border-radius:0; }
+:is(#contactAddModal,#myProfileModal,#contactReportModal,#adminEditModal,#adminManagerModal,#adminReasonModal) .adminModalTitle { font-size:23px;line-height:1.3;color:var(--next-ink); }
+:is(#contactAddModal,#myProfileModal) .toolModalIcon { display:none; }
+:is(#contactAddModal,#myProfileModal) .folioFormSection { border:0;border-radius:0;background:none;padding:0; }
+:is(#contactAddModal,#myProfileModal,#contactReportModal,#adminEditModal,#adminManagerModal,#adminReasonModal) :is(.adminFormField label,.adminFormNote,.contactAddNote,.adminReasonIntro) { color:var(--next-muted);line-height:1.5; }
+:is(#contactAddModal,#myProfileModal,#contactReportModal,#adminEditModal,#adminManagerModal,#adminReasonModal) .adminFormField :is(input,select,textarea) { border-radius:11px;border-color:#b9c9b7;color:var(--next-ink);background:#fffef9;text-align:start;font-size:16px; }
+:is(#contactAddModal,#myProfileModal,#contactReportModal,#adminEditModal,#adminManagerModal,#adminReasonModal) :is(input,textarea)::placeholder { color:#657062;opacity:1; }
+:is(#contactAddModal,#myProfileModal,#contactReportModal,#adminEditModal,#adminManagerModal,#adminReasonModal) .adminModalActions { gap:8px; }
+:is(#contactAddModal,#myProfileModal,#contactReportModal) .adminModalActions > .primary { border-radius:12px;min-height:48px; }
+#contactReportModal .contactReportSubject { background:#e7eee3;border:0;border-radius:10px;padding:9px 11px;margin-bottom:15px;color:var(--next-ink); }
+#contactReportModal #contactReportDetails { min-height:96px; }
+#myProfileModal #myProfileAccountDetails { margin-top:15px;border-top:1px solid var(--next-line);padding-top:6px; }
+#myProfileModal .myProfileReadOnly { color:var(--next-muted);background:#eef1e8; }
+#contactAddModal .contactAddReceipt { text-align:start; }
+#contactAddModal .contactAddReceipt h4 { font-size:24px;line-height:1.3; }
+#contactAddModal .contactAddReceipt p { color:var(--next-muted);font-size:14px;line-height:1.6; }
+
+/* Export remains two choices, then a device-independent file handoff. */
+#downloadToolsModal .toolModalHeader { padding:2px 0 12px;margin-bottom:12px;border-radius:0;background:none;border-bottom:1px solid var(--next-line); }
+#downloadToolsModal .downloadToolRow { min-height:74px;background:#fffef9;border-color:var(--next-line);border-radius:12px; }
+#downloadToolsModal .downloadToolRow:first-child { background:#e7eee3; }
+#downloadToolsModal .downloadToolRow strong { font-size:15px;color:var(--next-ink); }
+#downloadToolsModal .downloadToolRow span { color:var(--next-muted); }
+#recentContactsModal :is(.toolInfoDisclosure summary,.recentModalSelectionBtn) { min-height:44px; }
+#recentContactsModal .recentContactText :is(strong,small) { color:var(--next-muted);overflow-wrap:anywhere; }
+#importGuidePage .guideCard { border-radius:19px;background:var(--next-paper); }
+#importGuidePage .guideCountBox { background:none;border:0;padding:5px 0;margin-bottom:14px;color:var(--next-ink); }
+#importGuidePage .guideHelp summary { min-height:44px;color:var(--next-pine); }
+#importGuidePage #finalGuideBtn { border-radius:12px;min-height:48px; }
+
+/* Authentication keeps the existing steps; fields and help get usable hit areas. */
+#login :is(.authStageBack,.authTextAction,.authRecoverySecondary,.passwordToggle) { min-height:44px; }
+#login .passwordToggle { min-width:44px;height:44px;padding:4px 8px;border-radius:10px;color:var(--next-pine); }
+#login :is(.authModeDescription,.authChoiceHint,.authModeNote,.authRegistrationDetailsStep p,.verificationInboxHint) { color:var(--next-muted);line-height:1.55; }
+#login .selectedAuthEmail { border-radius:10px;background:#edf1e8;color:var(--next-ink);overflow-wrap:anywhere; }
+#login :is(.passwordRecoveryWaiting,.verificationHelpDisclosure,.authRecoveryAlternatives) { border-color:var(--next-line);background:none; }
+#login :is(.verificationHelpDisclosure summary,.verificationHelpDisclosure button,.passwordRecoveryPanel button) { min-height:44px; }
+#login .authRecoverySupport a { display:inline-flex;align-items:center;min-height:44px; }
+#login .authTextAction { padding-inline:6px; }
+#login :is(.authNoticeCard,.passwordRecoveryWaiting) { border-radius:13px; }
+#provisionalAccessCard { border-color:#c5d2c4;background:#eef1e8;color:var(--next-ink); }
+#provisionalAccessCard p,#provisionalAccessCard small { color:var(--next-muted); }
+#provisionalAccessCard button { min-height:44px;border-radius:10px;color:var(--next-pine);background:#fffef9;border:1px solid #c5d2c4; }
+
+/* Management: work queue first. Identity and status remain separate in People. */
+#adminPanel :is(.adminInboxRow,.adminPersonRow) { min-height:68px;padding:11px 5px;gap:10px; }
+#adminPanel :is(.adminInboxRowContent,.adminPersonRowContent) { min-width:0; }
+#adminPanel :is(.adminInboxRowContent,.adminPersonRowContent) > span { white-space:normal;overflow-wrap:anywhere;font-size:12.5px;line-height:1.5;color:var(--next-muted); }
+#adminPanel .adminMiniStatus { max-width:130px;white-space:normal;line-height:1.4;color:var(--next-pine);background:#e7eee3; }
+#adminPanel .adminPersonRowState { flex:0 0 auto;max-width:34%; }
+#adminPanel .adminQueueEmpty { margin:10px 0;padding:24px 14px;background:#fffef9;border:1px solid var(--next-line);border-radius:14px; }
+#adminPanel .adminHomeMetrics { gap:8px; }
+#adminPanel .adminMetric { background:none;border:0;border-top:1px solid var(--next-line);border-radius:0; }
+#adminPanel .adminMorePage { gap:14px; }
+#adminPanel :is(.adminHealthCard,.adminSystemSection,.adminSystemGroup) { padding:14px 12px;background:#fffef9;border:1px solid var(--next-line);border-radius:14px; }
+#adminPanel :is(.adminHealthCard,.adminSystemSection,.adminSystemGroup) h3 { color:var(--next-ink);font-size:16px; }
+#adminPanel .adminSystemGroup:first-child { border-color:#b9c9b7;background:#f1f4e9; }
+#adminPanel .adminSystemLinkRow { min-height:62px;border:0;border-bottom:1px solid var(--next-line);border-radius:0;background:none;box-shadow:none; }
+#adminPanel .adminSystemLinkRow:last-child { border-bottom:0; }
+#adminPanel :is(.adminSystemLinkRow,.adminHealthRow) small { color:var(--next-muted);font-size:12.5px;line-height:1.5; }
+#adminPanel .adminHealthRow { padding-block:10px; }
+#adminPanel .adminSystemProblemStatus { color:#71532e;line-height:1.6; }
+#adminFocusSheet .adminFocusSheetPanel { background:var(--next-paper); }
+#adminFocusSheet .adminFocusSection { padding:12px 0;background:none;border:0;border-top:1px solid var(--next-line);border-radius:0; }
+#adminFocusSheet .adminFocusSection :is(p,small) { color:var(--next-muted); }
+#adminFocusSheet .adminAdvancedActions { margin-top:18px;border-top:1px solid var(--next-line); }
+#adminConfirmModal .adminConfirmModalCard { border-radius:18px;background:var(--next-paper); }
+#adminConfirmModal .adminModalActions { display:grid;grid-template-columns:1fr 1fr;gap:10px; }
+#adminConfirmModal .adminActionBtn { min-height:46px; }
+
+/* Import tasks: file first, then review. JSON remains available as an explicit alternative. */
+#monthlyInternsWorkbookInput[hidden],#pharmacologyFileInput[hidden] { display:none; }
+:is(#monthlyInternsAdminModal,#pharmacologyAdminModal) .adminModalCard { background:var(--next-paper);border-color:var(--next-line); }
+:is(#monthlyInternsAdminModal,#pharmacologyAdminModal) .adminModalHeader { padding:0 0 12px;background:none;border-radius:0;border-bottom:1px solid var(--next-line); }
+:is(#monthlyInternsAdminModal,#pharmacologyAdminModal) .adminModalTitle { font-size:23px;color:var(--next-ink); }
+:is(#monthlyInternsAdminModal,#pharmacologyAdminModal) :is(.adminImportIntroText,.pharmacologyImportHelp,.internImportIntro p,.internAccessBoundary span,.internCurrentList span) { color:var(--next-muted);line-height:1.55;font-size:13px; }
+#monthlyInternsAdminModal .internImportIntro { display:block;padding:4px 0 12px;border:0;border-radius:0;background:none; }
+#monthlyInternsAdminModal .internImportSafetyIcon { display:none; }
+#monthlyInternsAdminModal .internImportIntro h4 { color:var(--next-ink);font-size:16px;margin-bottom:5px; }
+#monthlyInternsAdminModal :is(.internAccessBoundary,.internCurrentList) { padding:10px 12px;border-radius:10px;border-color:var(--next-line);background:#eef1e8;color:var(--next-ink); }
+#monthlyInternsAdminModal .internPreviewSummary { border:0;border-radius:0;background:none;padding:4px 0 12px; }
+#monthlyInternsAdminModal .internPreviewRow { padding:11px 8px;gap:12px;color:var(--next-ink);background:#fffef9; }
+#monthlyInternsAdminModal .internPreviewRow strong { white-space:normal;overflow-wrap:anywhere; }
+#monthlyInternsAdminModal .internPreviewRow span { color:var(--next-muted); }
+#monthlyInternsAdminModal .internChooseFileBtn { min-height:48px;border-radius:12px; }
+#pharmacologyAdminModal #pharmacologyChooseFile { width:100%;min-height:48px;margin-block:4px 8px;background:var(--next-pine);color:#fffef9;border:1px solid var(--next-pine);border-radius:12px; }
+#pharmacologyAdminModal :is(.pharmacologyManualEntry,.pharmacologyPrompt) { border:0;border-top:1px solid var(--next-line);margin-block:8px;padding:0;background:none; }
+#pharmacologyAdminModal summary { min-height:44px;padding-block:10px;color:var(--next-pine);font-size:13px;font-weight:600;cursor:pointer; }
+#pharmacologyAdminModal .pharmacologyJson { font-size:14px;line-height:1.6;border:1px solid #b9c9b7;border-radius:11px;background:#fffef9;color:var(--next-ink); }
+#pharmacologyAdminModal :is(#pharmacologyPreviewBtn,#pharmacologyPublishBtn,#pharmacologyCopyPrompt) { min-height:44px; }
+#pharmacologyAdminModal .pharmacologyReviewLabel { padding:12px;border:1px solid #b9c9b7;border-radius:12px;background:#eef1e8;color:var(--next-ink); }
+#pharmacologyAdminModal [hidden] { display:none; }
+
+/* Public supporting pages need reading typography, not a centered form layout. */
+.book-privacy main { max-width:640px;text-align:start;padding-inline:24px; }
+.book-privacy :is(h1,h2,p,li) { text-align:start; }
+.book-privacy h1 { font-size:30px;line-height:1.3; }
+.book-privacy h2 { font-size:18px;margin-top:22px; }
+.book-privacy p,.book-privacy li { color:#3f594b;font-size:15px;line-height:1.85; }
+.book-privacy a { display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere;color:var(--next-pine); }
+.book-email .card { border-color:var(--next-line);border-radius:18px; }
+.book-email input { text-align:start;min-height:48px;border-color:#b9c9b7;border-radius:11px; }
+.book-email :is(p,label) { color:var(--next-muted);line-height:1.6; }
+.book-email button { min-height:48px;border-radius:12px; }
+
+/* Shared modal controls keep their labels and handlers; only the target grows. */
+:is(.adminModal,.directorySheet):not(#contactDetailSheet) :is(.adminModalClose,.toolModalClose,.directorySheetClose) { min-width:44px;min-height:44px;width:44px;height:44px; }
+:is(.adminModal,.directorySheet):not(#contactDetailSheet) summary { min-height:44px; }
+:is(.adminModal,.directorySheet) :is(button,a,input,select,textarea,summary):focus-visible { outline:3px solid #386846;outline-offset:2px; }
+@media(max-width:350px) {
+  #departmentSheet .departmentSheetPanel { padding-inline:14px; }
+  #app #pharmacologyView .pharmacologyDateControls { gap:4px; }
+  #app #pharmacologyView .pharmacologyDateControls input { padding-inline:4px;font-size:13px; }
+  #adminPanel .adminMiniStatus { max-width:95px;font-size:11.5px; }
+  #adminPanel :is(.adminInboxRow,.adminPersonRow) { gap:6px; }
+  .book-privacy main { padding-inline:18px; }
+}
+
+#adminPanel .adminRetryBtn{min-height:44px;width:auto;margin:8px 0 0;padding:8px 16px;background:#e7eee3;color:#214737;border:1px solid #c5d2c4;border-radius:10px;box-shadow:none;font-size:13px}
+#adminPanel .adminLoadingCard{padding:24px 14px;border:1px solid #d6ded2;border-radius:14px;background:#fffef9;color:#49594e;font-size:14px}
+
+#departmentSheet .departmentOption:not(.departmentInstitutes){background:transparent;color:#23382e;border-radius:0}
+#departmentSheet .departmentList .departmentInstitutes{background:#eef1e8;color:#23382e;border:1px solid #d6ded2;border-radius:12px}
+#adminPanel .adminSystemGroup :is(.adminInternsSystemCard,.adminPharmacologySystemCard){padding:0;margin:0;border:0;border-radius:0;background:none}
+
+/* Contrast corrections found by the full visible-text sweep. */
+#app .accountMenuLabel,#app #statusMessage,#app .contactRowMeta{color:#49594e}
+:is(#recentContactsModal,#myProfileModal) .toolModalSubtitle,#recentContactsExplanation{color:#49594e}
+#adminPanel .adminMoreSection summary small{color:#49594e}
+#adminFocusSheet :is(.adminFocusInfo dt,.adminPersonSectionHeader p,.adminPersonSectionMeta){color:#49594e}
+#adminFocusSheet .adminAdvancedActions > p{color:#71532e}
+#adminConfirmMessage{color:#49594e}
+#monthlyInternsAdminModal :is(.internImportProgress,.internImportSuccess,.internPreviewStats) :is(span,p){color:#49594e}
+
+/* Keep specific validation feedback with its input, including narrow signup. */
+#login .authFieldFeedback { margin: 7px 0 0; padding: 8px 10px; text-align: start; font-size: 14px; line-height: 1.5; color: #8c2530; background: #fff2ed; border-color: #d8a5a5; }
+#login input[aria-invalid="true"], #login select[aria-invalid="true"] { outline: 2px solid #a7444c; outline-offset: 2px; }
+
+/* Administration is reached from Account. Counts, health checks and actions
+   continue to run and remain available in the management tabs. */
+#app :is(#adminPendingHomeCard,#adminSystemHomeCard){display:none!important}
+/* Unchecked selection controls must remain distinguishable on paper. */
+#recentContactsModal .recentContactCheckmark{border-color:#6c806f}
