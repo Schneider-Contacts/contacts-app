@@ -47,6 +47,7 @@
 <link rel="stylesheet" href="assets/pine-20261211-9cfbaa7e271d/auth-admin.css?v=20261211-connected-v1">
 <link rel="stylesheet" href="assets/brand-20261211-paper-pine/brand.css">
 <link rel="stylesheet" href="assets/intern-month-20261211/ui.css?v=20261211-intern-month-v1">
+<link rel="stylesheet" href="assets/unit-directory-20261211/ui.css">
 </head>
 <body class="authAdminSurface">
 
@@ -391,6 +392,12 @@
   </div>
 
 
+<section id="unitDirectoryView" hidden aria-labelledby="unitDirectoryTitle">
+ <header class="unitDirectoryHeading"><div><h2 id="unitDirectoryTitle" tabindex="-1">מחלקות ומכונים</h2><p>מספרי הטלפון של המחלקות, המרפאות והמכונים</p></div><button type="button" id="unitDirectoryBack" class="unitDirectoryBack">חזרה לספר</button></header>
+ <div class="unitDirectorySearchBox"><label class="srOnly" for="unitDirectorySearch">חיפוש יחידה</label><input id="unitDirectorySearch" type="search" placeholder="חיפוש מחלקה או מכון" autocomplete="off"><button type="button" id="unitDirectoryClear" aria-label="ניקוי חיפוש יחידה" hidden>ניקוי</button></div>
+ <div id="unitDirectoryStatus" role="status" aria-live="polite"></div><div id="unitDirectoryContent"></div>
+</section>
+
 <section class="directoryWelcome" id="directoryWelcome" aria-labelledby="directoryWelcomeTitle">
   <h1 id="directoryWelcomeTitle">את מי מחפשים?</h1>
 </section>
@@ -427,7 +434,7 @@
 </div>
 
 <nav id="directoryHomeShortcuts" class="directoryHomeShortcuts homePineRoutes" aria-label="רשימות בספר אנשי הקשר">
-  <button type="button" id="departmentsFilterBtn" class="quickFilterBtn" onclick="handleDepartmentsFilterClick_()" aria-pressed="false"><span class="routeMark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 20.5h17m-15-1v-11l6-3v14m0-8.5h6.8v8.5M8.2 11.5v1m0 3v1m6.5-2.8h1.2"/></svg></span><span class="routeText"><strong>מחלקות ומכונים</strong><small>אנשי קשר לפי יחידה</small></span></button>
+  <button type="button" id="departmentsFilterBtn" class="quickFilterBtn" onclick="openUnitPhoneDirectory_(this)" aria-pressed="false"><span class="routeMark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 20.5h17m-15-1v-11l6-3v14m0-8.5h6.8v8.5M8.2 11.5v1m0 3v1m6.5-2.8h1.2"/></svg></span><span class="routeText"><strong>מחלקות ומכונים</strong><small>מספרי הטלפון של היחידות</small></span></button>
   <button type="button" id="labsFilterBtn" class="quickFilterBtn" onclick="toggleQuickFilter('labs')" aria-pressed="false"><span class="routeMark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3.5h6m-4.5 0v6.2l-5 8.4a1.6 1.6 0 0 0 1.4 2.4h10.2a1.6 1.6 0 0 0 1.4-2.4l-5-8.4V3.5m-5 11.5h7"/><circle cx="11.2" cy="17.6" r=".35"/></svg></span><span class="routeText"><strong>מעבדות</strong><small >לפי בית חולים או שם מעבדה</small></span></button>
   <button type="button" id="vpnFilterBtn" class="quickFilterBtn" onclick="toggleQuickFilter('vpn')" aria-pressed="false"><span class="routeMark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.1 8.9 7.4 5.4a1.4 1.4 0 0 0-1.8-.7l-1.6.6c-.6.3-.9.8-.9 1.5.5 7.4 6.6 13.5 14 14 .7.1 1.3-.3 1.5-.9l.6-1.6a1.4 1.4 0 0 0-.7-1.8l-3.5-1.7a1.4 1.4 0 0 0-1.7.4l-.9 1.1a12.4 12.4 0 0 1-4.9-4.9l1.1-.9a1.4 1.4 0 0 0 .5-1.6Z"/><circle cx="17.4" cy="6.6" r="3.6"/><path d="M17.4 4.8v1.9l1.2.7"/></svg></span><span class="routeText"><strong>טלפוני תורנים</strong><small>מספרי VPN לחיוג</small></span></button>
       <button type="button" id="pharmacologyQuickEntry" class="monthlyInternsQuickEntry pharmacologyQuickEntry" onclick="openPharmacologyView_(this)">
@@ -1119,5 +1126,6 @@
 
 <script src="assets/pine-20261211-9cfbaa7e271d/auth-admin-shell.js?v=20261211-connected-v1"></script>
 <script src="assets/pine-20261211-9cfbaa7e271d/auth-feedback.js?v=20261211-connected-v1"></script>
+<script src="assets/unit-directory-20261211/ui.js"></script>
 </body>
 </html>
