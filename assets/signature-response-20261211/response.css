@@ -1,0 +1,8 @@
+/* Owner-approved caption response and position; logo/flip/hold stay unchanged. */
+#app:has(> #directoryWelcome:not([hidden])) .homeSaveFooter #logo .green-signature-copy{
+ top:calc(100% + 8px);
+ transition:opacity 160ms ease,transform 160ms ease,visibility 0s linear 160ms;
+}
+#app:has(> #directoryWelcome:not([hidden])) .homeSaveFooter #logo.green-signature-active .green-signature-copy{
+ transition-delay:0s;
+}
