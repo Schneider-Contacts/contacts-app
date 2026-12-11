@@ -1,0 +1,17 @@
+/* Contain both existing header faces within the unchanged 42px root. */
+#app:not(:has(> #directoryWelcome:not([hidden]))) .appHeaderLogoBox .green-signature-flipper{
+ width:100%;height:100%;flex:0 0 100%;
+}
+#app:not(:has(> #directoryWelcome:not([hidden]))) .appHeaderLogoBox .green-signature-front::after{
+ width:100%;height:100%;background-size:contain;background-position:center;border-radius:0;
+}
+#app:not(:has(> #directoryWelcome:not([hidden]))) .appHeaderLogoBox .green-signature-symbol{
+ width:100%;height:100%;object-fit:contain;object-position:center;box-sizing:border-box;padding:2px;
+}
+/* Match the existing flip's 90-degree crossing; rotation and duration unchanged. */
+@media (prefers-reduced-motion:no-preference){
+ #app:not(:has(> #directoryWelcome:not([hidden]))) .appHeaderLogoBox .green-signature-face{transition:visibility 0s linear 99.151ms}
+ #app:not(:has(> #directoryWelcome:not([hidden]))) .appHeaderLogoBox .green-signature-back{visibility:hidden}
+ #app:not(:has(> #directoryWelcome:not([hidden]))) .appHeaderLogoBox.green-signature-active .green-signature-front{visibility:hidden}
+ #app:not(:has(> #directoryWelcome:not([hidden]))) .appHeaderLogoBox.green-signature-active .green-signature-back{visibility:visible}
+}
