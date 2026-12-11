@@ -403,6 +403,44 @@ service cloud.firestore {
         );
     }
 
+    // Dedicated institutional phone catalog. No overlap with the broad directory rule.
+    function institutionalPermissionIsPermanent(user) {
+      return (!('accessReviewRequired' in user) || user.accessReviewRequired != true)
+        && (!('accessReviewStatus' in user) || user.accessReviewStatus in ["", "approved"])
+        && (!('accessLevel' in user) || user.accessLevel in ["", "active", "permanent"]);
+    }
+
+    function canReadInstitutionalCatalog() {
+      return isAdmin() || (
+        isAllowed()
+        && institutionalPermissionIsPermanent(get(
+          /databases/$(database)/documents/allowedUsers/$(request.auth.token.email)
+        ).data)
+      );
+    }
+
+    function isValidInstitutionalCatalog() {
+      return request.resource.data.keys().hasOnly([
+          "kind", "schemaVersion", "reviewed", "version", "units"
+        ])
+        && request.resource.data.kind == "institutional_unit_directory"
+        && request.resource.data.schemaVersion == 1
+        && request.resource.data.reviewed == true
+        && request.resource.data.version is string
+        && request.resource.data.version.size() >= 3
+        && request.resource.data.version.size() <= 120
+        && request.resource.data.units is list
+        && request.resource.data.units.size() <= 250;
+    }
+
+    match /institutionalUnitCatalogs/{catalogId} {
+      allow get: if catalogId == "published" && canReadInstitutionalCatalog();
+      allow list: if false;
+      allow create, update: if catalogId == "published" && isAdmin()
+        && isValidInstitutionalCatalog();
+      allow delete: if false;
+    }
+
     match /contacts/{docId} {
       allow read: if isAllowed() || isAdmin();
       allow create, update, delete: if isAdmin();
