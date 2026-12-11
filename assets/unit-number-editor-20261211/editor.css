@@ -1,0 +1,13 @@
+/* Administrator-only, inline number editing; regular directory layout stays intact. */
+.unitIdentityTop{display:flex;align-items:start;justify-content:space-between;gap:10px}
+.unitEditButton,.unitEditSave,.unitEditCancel,.unitEditReload{min-width:44px;min-height:44px;box-sizing:border-box;padding:8px 12px;border:1px solid var(--book-line);border-radius:11px;background:var(--book-card);color:var(--book-action);font:inherit;font-size:14px;font-weight:650;cursor:pointer}
+.unitEditButton{flex:0 0 auto}.unitEditSave{background:#214637;color:#fff;border-color:#214637}
+.unitNumberEditor{grid-column:1/-1;min-width:0;padding:14px;border:1px solid var(--book-line);border-radius:14px;background:var(--book-soft);margin:0}
+.unitNumberEditor h5{margin:0;font:inherit;font-size:16px;font-weight:750;overflow-wrap:anywhere}
+.unitEditHelp,.unitEditStatus,.unitEditNotice{font-size:14px;line-height:1.5;margin:8px 0;color:#354f40}
+.unitEditField{margin-block:12px}.unitEditField label{display:block;font-size:14px;margin-bottom:5px}
+.unitEditInput{width:100%;min-height:46px;box-sizing:border-box;border:1px solid #aebdab;border-radius:10px;padding:9px 11px;background:var(--book-card);font:inherit;font-size:16px;color:var(--book-ink)}
+.unitEditInput[aria-invalid=true]{border-color:#923d36;outline-color:#923d36}.unitEditFieldError{margin:4px 0 0;color:#923d36;font-size:13px;line-height:1.45}
+.unitEditActions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.unitNumberEditor[aria-busy=true]{cursor:progress}
+#unitDirectoryView :is(button,input):disabled{opacity:.65;cursor:default}
+.unitEditField label{overflow-wrap:anywhere}
