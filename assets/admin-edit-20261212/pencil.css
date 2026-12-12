@@ -1,0 +1,16 @@
+/* Source-specific admin shortcuts; icon stays quiet, target stays generous. */
+body .adminPencil{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;min-width:44px;height:44px;min-height:44px;padding:10px;box-sizing:border-box;border:0;border-radius:10px;background:transparent;color:#365b47;cursor:pointer;vertical-align:middle}
+body .adminPencil svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+body .adminPencil:hover{background:#e7eee3}body .adminPencil:focus-visible{outline:2px solid #214737;outline-offset:2px}body .adminPencil:disabled{opacity:.55;cursor:wait}
+#list .contact.hasAdminPencil,.monthlyInternItem.hasAdminPencil,.pharmacologyCard{position:relative}
+#list .hasAdminPencil>.adminPencil{position:absolute;inset-inline-end:4px;top:5px;z-index:1}
+#app #list .hasAdminPencil>.contactRowMain{padding-inline-end:52px}
+#contactDetailAdminEdit:empty,#myProfileAdminEdit:empty{display:none}
+.adminPersonEntry{display:flex;align-items:center;gap:4px;border-bottom:1px solid #d6ded2}.adminPersonEntry>.adminPersonRow{flex:1;min-width:0;border-bottom:0}
+
+.adminEditableIdentity{display:flex;align-items:center;gap:4px;min-width:0}.adminEditableIdentity>strong,.adminEditableIdentity>h3{min-width:0;overflow-wrap:anywhere}.adminEditableIdentity>.adminPencil{margin-inline-start:auto}
+#app .monthlyInternContent>.adminEditableIdentity{display:flex;align-items:center;gap:2px}
+#contactDetailAdminEdit .adminPencil,#myProfileAdminEdit .adminPencil{background:transparent;box-shadow:none;color:#365b47}
+#contactDetailAdminEdit .adminPencil:hover,#myProfileAdminEdit .adminPencil:hover{background:#e7eee3}
+
+#adminEditModal{z-index:2250}
