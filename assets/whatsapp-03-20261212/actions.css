@@ -1,0 +1,4 @@
+/* Omit WhatsApp for 03; keep remaining actions evenly sized. */
+#list .contactRowActions:not(:has(.whatsapp)){grid-template-columns:repeat(2,minmax(0,1fr))}
+#contactDetailWhatsapp[hidden],.managerWhatsappLink[hidden],#myProfileSupportLink[hidden],#myProfileIdentitySupportLink[hidden],#provisionalAdminWhatsappLink[hidden]{display:none!important}
+#contactDetailSheet .contactDetailPrimaryActions:has(#contactDetailWhatsapp[hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
