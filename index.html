@@ -54,6 +54,7 @@
 <link rel="stylesheet" href="assets/signature-response-20261211/response.css">
 <link rel="stylesheet" href="assets/whatsapp-03-20261212/actions.css">
 <link rel="stylesheet" href="assets/missing-invitation-20261211/invitation.css">
+<link rel="stylesheet" href="assets/admin-edit-20261212/pencil.css">
 </head>
 <body class="authAdminSurface">
 
@@ -602,7 +603,7 @@
     <div class="directorySheetHandle" aria-hidden="true"></div>
     <div class="directorySheetHeader">
       <div class="folioIdentity">
-        <span class="folioEyebrow">כרטיס איש קשר</span><h3 id="contactDetailName"></h3>
+        <span class="folioEyebrow">כרטיס איש קשר</span><div class="adminEditableIdentity"><h3 id="contactDetailName"></h3><span id="contactDetailAdminEdit"></span></div>
         <div id="contactDetailEnglishName" class="contactDetailEnglishName" dir="ltr"></div>
       </div>
       <button type="button" class="directorySheetClose" onclick="closeContactDetail_()" aria-label="סגירת פרטי איש הקשר"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
@@ -828,7 +829,7 @@
       <div class="toolModalHeading">
         <div class="toolModalIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12.2a4.1 4.1 0 1 0 0-8.2 4.1 4.1 0 0 0 0 8.2ZM5 20a7 7 0 0 1 14 0"/></svg></div>
         <div>
-          <h3 id="myProfileModalTitle" class="adminModalTitle">עדכון הפרטים שלי</h3>
+          <div class="adminEditableIdentity"><h3 id="myProfileModalTitle" class="adminModalTitle">עדכון הפרטים שלי</h3><span id="myProfileAdminEdit"></span></div>
           <p class="toolModalSubtitle">שינויים יוצגו בספר אחרי אישור מנהל.</p>
         </div>
       </div>
@@ -1127,12 +1128,12 @@
   <script src="intern-import.js?v=20260813-admin-v2"></script>
   <script src="assets/pine-20261211-9cfbaa7e271d/dialog-accessibility.js?v=20261211-connected-v1"></script>
   <script src="pharmacology-roster.js?v=20261110-paste-v1"></script>
-  <script src="assets/pine-20261211-9cfbaa7e271d/pharmacology-ui.js?v=20261211-connected-v1"></script>
-  <script src="assets/whatsapp-03-20261212/app.js"></script>
+  <script src="assets/admin-edit-20261212/pharmacology-ui.js"></script>
+  <script src="assets/admin-edit-20261212/app.js"></script>
   <script src="assets/pine-20261211-9cfbaa7e271d/book-navigation.js?v=20261211-connected-v1"></script>
 
 <script src="assets/pine-20261211-9cfbaa7e271d/auth-admin-shell.js?v=20261211-connected-v1"></script>
 <script src="assets/pine-20261211-9cfbaa7e271d/auth-feedback.js?v=20261211-connected-v1"></script>
-<script src="assets/unit-number-editor-20261211-v2/ui.js"></script>
+<script src="assets/admin-edit-20261212/units-ui.js"></script>
 </body>
 </html>
