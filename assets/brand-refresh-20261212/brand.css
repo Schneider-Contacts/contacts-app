@@ -1,0 +1,26 @@
+/* Static brand correction. Existing auth flow and protected home signature stay intact. */
+body.authAdminSurface #login .authBrand .authLogoBox,
+body.authAdminSurface.book-email .emailUpdateBrand .logoBox {
+ width:44px;height:44px;flex:0 0 44px;padding:0;margin:0;
+ border:0;background:transparent;border-radius:0;
+}
+body.authAdminSurface #login .authLogoBox img,
+body.authAdminSurface.book-email .emailUpdateBrand .logoBox img {
+ display:block;width:44px;height:44px;max-width:100%;object-fit:contain;filter:none;
+}
+/* Mirror the approved home front face on other directory views only.
+   No changes to the protected markup, back face, transform, or animation. */
+#app:not(:has(> #directoryWelcome:not([hidden]))) .appHeaderLogoBox .green-signature-front img {opacity:0}
+#app:not(:has(> #directoryWelcome:not([hidden]))) .appHeaderLogoBox .green-signature-front::after {
+ content:"";position:absolute;inset:0;margin:auto;pointer-events:none;width:40px;height:40px;border-radius:15px;
+ background:url("book.svg") calc(50% - 1px) center/42px 42px no-repeat;
+}
+
+/* Versioned book imagery only; front-face timing, back face and transitions stay unchanged. */
+#app:has(> #directoryWelcome:not([hidden])) .appHeaderLogoBox .green-signature-front::after,
+#app:not(:has(> #directoryWelcome:not([hidden]))) .appHeaderLogoBox .green-signature-front::after,
+#app:has(> #directoryWelcome:not([hidden])) #logo .green-signature-front::after,
+#app:has(> #directoryWelcome:not([hidden])) .homeSaveFooter #logo .green-signature-front::after{
+ background-image:url("book.svg");background-position:center;background-size:contain;background-repeat:no-repeat;border-radius:0;
+}
+#app:has(> #directoryWelcome:not([hidden])) .homeSaveFooter #logo .green-signature-front::after{background-size:60px 60px}
