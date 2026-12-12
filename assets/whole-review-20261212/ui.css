@@ -1,0 +1,111 @@
+/* Whole-app visual review above 970fb60. Screen-specific presentation only. */
+
+/* Registration: an ordinary role uses the same width as department and title. */
+body.authAdminSurface #login .authRegistrationGrid:has(#registrationRoleOtherField[hidden]) > .authField:has(#registrationRole) {grid-column:1/-1}
+body.authAdminSurface #login :is(#selectedAuthEmail,#selectedRecoveryEmail,#authRegistrationIdentity) {padding:4px 0;margin-block:10px 16px;background:transparent;border:0;border-radius:0;font-size:14px;line-height:1.5}
+body.authAdminSurface #login #passwordResetHelpBtn {background:var(--book-card);border-color:#b9c9b7;color:var(--book-action);border-radius:11px}
+body.authAdminSurface #login :is(.manualApprovalRequestStatus,.verificationUrgentHelp,.verificationSuccessIcon,.passwordRecoveryReference) {background:var(--book-paper);border-color:var(--book-line);color:var(--book-ink)}
+body.authAdminSurface #login .verificationHelpDisclosure[open] {padding-block:8px 0;background:transparent}
+body.authAdminSurface #login .verificationHelpDisclosure :is(p,.verificationUrgentHelp) {line-height:1.6;font-size:13px}
+body.authAdminSurface #login .verificationSuccessIcon {border:1px solid #b9c9b7;color:var(--book-action);border-radius:16px}
+
+/* Search and quick lists: make the number a readable fact in its own direction. */
+#app #list .searchContactFacts {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:3px 12px}
+#app #list .searchContactFacts .contactRowPhone {font-size:15px;font-weight:600;line-height:1.5;white-space:nowrap;font-variant-numeric:tabular-nums;unicode-bidi:isolate}
+#app #list .searchContactDepartment {font-size:13px;line-height:1.5}
+#app #list .searchContactRole {min-width:0;overflow-wrap:anywhere;font-size:13px;line-height:1.5}
+#app #list .laboratoryResultGroupHeading {padding:8px 0;margin:12px 0 3px;border:0;border-bottom:1px solid var(--book-line);border-radius:0;background:transparent;color:var(--book-muted);font-size:13px;font-weight:650}
+#app #accountMenu {background:var(--book-paper);border-color:var(--book-line);box-shadow:0 8px 24px #2543371a}
+#app #adminOpenPendingBadge {background:#f2e8d8;color:#795326;border:1px solid #e2d2b9}
+
+/* Contact details: one separator around email, and readable long identities. */
+#contactDetailSheet .contactDetailEmailRow {border-bottom:0;padding-bottom:6px}
+#contactDetailSheet .contactDetailSecondaryActions {border-top:1px solid var(--book-line);margin-top:8px;padding-top:10px}
+#contactDetailSheet #contactDetailName {overflow-wrap:anywhere;line-height:1.35}
+#contactReportModal #contactReportContact {font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+
+/* Form footers retain their sticky behavior, with the same paper as the form. */
+body :is(#contactAddModal,#myProfileModal,#recentContactsModal) .adminModalActions {background:var(--book-paper);border-top:1px solid var(--book-line);box-shadow:none;padding-block:12px 4px}
+body :is(#contactAddModal,#myProfileModal,#recentContactsModal) .adminModalActions > .primary {box-shadow:none;background:var(--book-action);border-color:var(--book-action)}
+body.authAdminSurface :is(#adminEditModal,#adminManagerModal,#adminReasonModal) .adminModalActions > .secondary {background:var(--book-card);border-color:#b9c9b7;color:var(--book-action)}
+
+/* Unit directory: put its title and return action on one deliberate row. */
+#app #unitDirectoryView .unitDirectoryHeading {display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px;margin-bottom:14px}
+#app #unitDirectoryTitle {min-width:0;font-size:22px;line-height:1.35;margin:0;overflow-wrap:anywhere}
+#app #unitDirectoryBack {flex:0 0 auto;min-height:44px;margin:0;padding:8px 10px;border-radius:10px;font-size:13px}
+#app #unitDirectoryStatus:not(:empty) {margin-block:14px 0;padding:18px 14px;background:var(--book-card);border:1px solid var(--book-line);border-radius:12px;line-height:1.6}
+#app #unitDirectoryStatus h3 {margin-block:0 8px;font-size:17px;line-height:1.45}
+#app #unitDirectoryStatus p {font-size:14px;line-height:1.6}
+#app #unitDirectoryView .unitNumberEditor {background:var(--book-card);border-color:var(--book-line);border-inline-start:3px solid #b9c9b7;border-radius:12px}
+
+/* Management focus sheets: long names and emails must remain fully visible. */
+body #adminFocusSheet .adminFocusSheetHeader {align-items:flex-start;background:var(--book-paper);border-bottom:1px solid var(--book-line);gap:12px;padding-block:12px}
+body #adminFocusSheet .adminFocusSheetHeader > div {min-width:0;flex:1}
+body #adminFocusSheet #adminFocusTitle {white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.4;font-size:22px;max-width:100%}
+body #adminFocusSheet #adminFocusSubtitle {overflow-wrap:anywhere;font-size:13px;line-height:1.5}
+body #adminFocusSheet .adminFocusInfo {background:var(--book-card);border-color:var(--book-line)}
+body #adminFocusSheet .adminFocusInfo dd {font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+body #adminFocusSheet .adminPersonSection {padding:13px;margin-top:12px;background:var(--book-card);border-radius:12px}
+body #adminFocusSheet .adminPersonSectionMeta {font-size:13px;line-height:1.55;margin-top:4px}
+body #adminFocusSheet .adminPersonSectionActions {margin-top:10px}
+body #adminFocusSheet .monthlyInternEditForm input {background:var(--book-card);border-color:#b9c9b7;border-radius:11px;color:var(--book-ink);font-size:16px}
+body #adminFocusSheet :is(.adminMetricList strong,.adminMoreRow strong,.adminMoreRow span,.adminMoreManager strong,.adminMoreManager span) {overflow-wrap:anywhere;min-width:0}
+
+/* System page: remove nested colored surfaces while retaining health tones. */
+body.authAdminSurface #adminPanel :is(.adminSystemGroup,.adminHealthCard,.adminSystemSection) {background:var(--book-paper);border-color:var(--book-line)}
+body.authAdminSurface #adminPanel .adminSystemGroup .adminSystemLinkRow {background:transparent;border-bottom:1px solid var(--book-line);border-radius:0;padding-inline:0}
+body.authAdminSurface #adminPanel .adminSystemGroup .adminSystemLinkRow:last-child {border-bottom:0}
+body.authAdminSurface #adminPanel .adminSystemSectionHeader {align-items:baseline;gap:12px}
+body.authAdminSurface #adminPanel .adminHealthRow small {font-size:13px;line-height:1.5}
+body.authAdminSurface #adminPanel .adminMoreManager > div {min-width:0;overflow-wrap:anywhere}
+body.authAdminSurface #adminPanel .adminMoreManager {align-items:flex-start;gap:10px}
+body.authAdminSurface #adminPanel .adminEmpty {background:var(--book-card);border:1px solid var(--book-line);border-radius:12px;padding:20px 16px;font-size:15px;line-height:1.6}
+
+/* Confirmation: the action tone, rather than an always-pink icon, signals risk. */
+#adminConfirmModal #adminConfirmIcon {background:var(--book-paper);color:var(--book-muted);border:1px solid var(--book-line);border-radius:13px}
+#adminConfirmModal:has(#adminConfirmActionBtn.danger) #adminConfirmIcon {color:#8c4141;background:#f8efeb;border-color:#e5c9c0}
+#adminConfirmModal:has(#adminConfirmActionBtn.warning) #adminConfirmIcon {color:#795326;background:#f7f0e3;border-color:#e2d2b9}
+#adminConfirmModal .adminModalActions .secondary {background:var(--book-card);border-color:#b9c9b7;color:var(--book-action)}
+#adminConfirmModal #adminConfirmActionBtn.danger {background:#8c4141;border-color:#8c4141;color:#fffef9}
+
+/* Imports: give file review room to wrap, and make the preview action usable. */
+#monthlyInternsAdminModal .internPreviewStats {min-width:0;overflow-wrap:anywhere;line-height:1.5}
+#monthlyInternsAdminModal .internPreviewRow {align-items:start;gap:12px}
+#monthlyInternsAdminModal .internPreviewRow > div {min-width:0;overflow-wrap:anywhere}
+#monthlyInternsAdminModal .internPreviewRow > span {direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}
+#monthlyInternsAdminModal .internImportSuccess {min-height:190px;padding:22px 8px;gap:10px}
+#monthlyInternsAdminModal .internImportSuccess .adminActionBtn {min-height:48px;min-width:120px;border-radius:11px}
+#pharmacologyAdminModal :is(.adminLoadRoster,.pharmacologyManualEntry,.pharmacologyPrompt) {background:transparent}
+#pharmacologyAdminModal #pharmacologyJsonInput {border-color:#b9c9b7;border-radius:11px;background:var(--book-card);padding:12px;font-size:13px;line-height:1.6}
+#pharmacologyAdminModal #pharmacologyPreviewBtn {width:100%;min-height:48px;margin-block:10px 6px;border-radius:11px;background:var(--book-card);border-color:#b9c9b7;color:var(--book-action)}
+#pharmacologyAdminModal .pharmacologyReview {background:var(--book-card);border-color:var(--book-line);line-height:1.6}
+
+/* Downloads: equal option surfaces, a calm selection list, no luminous footer. */
+body #downloadToolsModal .downloadToolRow {background:var(--book-card);border-color:var(--book-line)}
+body #downloadToolsModal .downloadToolRow:hover {background:var(--book-soft);border-color:#9eb6a2}
+#recentContactsModal .recentContactText strong {font-size:15px;line-height:1.4;color:var(--book-ink)}
+#recentContactsModal .recentContactText small {font-size:13px;line-height:1.5;font-weight:400}
+#recentContactsModal .recentContactRow {gap:10px;padding-block:10px}
+
+/* Standalone pages: preserve every instruction and legal paragraph, align text. */
+body.authAdminSurface.book-email .card .emailGuidance {font-size:14px;line-height:1.65;font-weight:400}
+.book-privacy main {text-align:start}
+.book-privacy main :is(p,li) {line-height:1.75;text-align:start}
+.book-privacy main ul {padding-inline-start:22px;padding-inline-end:0}
+@media(max-width:350px) {
+ #app #unitDirectoryTitle {font-size:20px}
+ #app #unitDirectoryBack {padding-inline:8px;font-size:12px}
+ body #adminFocusSheet #adminFocusTitle {font-size:20px}
+ #app #list .searchContactFacts {gap:3px 8px}
+}
+/* Usage details had a small timestamp below normal text contrast. */
+#adminFocusSheet .adminMetricList span {color:var(--book-muted);font-size:13px;line-height:1.5}
+#adminFocusSheet .adminProblemRow > div > span {color:var(--book-muted);font-size:13px;line-height:1.5}
+body.authAdminSurface #adminPanel .adminSystemGroup:first-child {background:var(--book-paper)}
+/* A dock must not cover the focused last field on a short phone viewport. */
+@media(max-width:700px) and (max-height:650px) {
+ body :is(#contactAddModal,#myProfileModal,#recentContactsModal) .usefulToolSurfaceCard .adminModalActions {position:static;margin-inline:0;padding-block:12px 4px}
+}
+
+/* Duplicate check is operational guidance; keep it readable on warm paper. */
+body #contactAddDuplicateWarning small{font-size:13px;line-height:1.5;color:#66542f}
