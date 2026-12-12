@@ -1,0 +1,127 @@
+/* Review candidate: small, screen-specific refinements to Paper & Pine. */
+
+/* Entry, registration and recovery: paper fields, green decisions. */
+body.authAdminSurface #login .authBrand {
+  background:transparent;border-radius:0;padding:2px 0 16px;
+  border-bottom:1px solid var(--book-line);gap:12px;
+}
+body.authAdminSurface #login .authForm {margin-top:16px;padding:0;border:0;background:transparent;border-radius:0}
+body.authAdminSurface #login .authBrandText {min-width:0}
+body.authAdminSurface #login .authBrandSubtitle {margin:4px 0 0;line-height:1.5}
+body.authAdminSurface #login .authInputShell {background:var(--book-card);border-color:#b9c9b7;border-radius:12px}
+body.authAdminSurface #login .authInputShell :is(input,select) {background:transparent;text-align:start}
+body.authAdminSurface #login .authInputShell :is(input,select)[dir="ltr"] {text-align:left}
+body.authAdminSurface #login .authInputShell:focus-within {border-color:var(--book-action);box-shadow:0 0 0 2px #37745b28}
+body.authAdminSurface #login .authPhonePaths {background:transparent;padding:0;margin-bottom:14px;line-height:1.6}
+body.authAdminSurface #login :is(.selectedAuthEmail,.verificationEmail) {background:transparent;border-radius:0;padding-inline:0;overflow-wrap:anywhere}
+body.authAdminSurface #login .authModeHeading {margin-block:0 14px;line-height:1.35}
+body.authAdminSurface #login .authModeDescription {margin-block:0 14px}
+body.authAdminSurface #login .authRegistrationGrid {align-items:start;gap:14px 10px}
+body.authAdminSurface #login .passwordRecoveryWaiting {background:var(--book-card);border:1px solid var(--book-line);line-height:1.6}
+
+/* Home: matching route rows, with no repeated monthly caption. */
+#app .homePineRoutes :is(.quickFilterBtn,.monthlyInternsQuickEntry) {min-width:0;align-items:center}
+#app .homePineRoutes :is(.routeText,.monthlyInternsQuickText) {min-width:0}
+#app .homePineRoutes :is(.routeText strong,.monthlyInternsQuickText strong) {line-height:1.45;overflow-wrap:anywhere}
+
+/* Department staff chooser: consistent paper tiles and a readable selected state. */
+body #departmentSheet .departmentList {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}
+body #departmentSheet .departmentList .departmentOption:nth-of-type(n) {
+  min-width:0;min-height:64px;padding:10px 12px;margin:0;
+  background:var(--book-card);color:var(--book-ink);border:1px solid var(--book-line);border-radius:12px;
+  text-align:start;align-items:center;box-shadow:none;
+}
+body #departmentSheet .departmentInstitutes {grid-column:1/-1}
+body #departmentSheet .departmentOption.active {border-color:var(--book-action);background:var(--book-soft)}
+body #departmentSheet .departmentOption:hover {border-color:#9eb6a2;background:var(--book-soft)}
+#departmentSheet .directorySheetHeader > div {min-width:0}
+#departmentSheet .directorySheetHeader h3 {font-size:23px;overflow-wrap:anywhere}
+#departmentSheet .departmentResultsSummary {margin-block:6px}
+
+/* Unit numbers and long names: reserve distinct identity, editor and call space. */
+#unitDirectoryView .unitIdentityTop {align-items:flex-start;gap:6px;min-width:0}
+#unitDirectoryView .unitIdentityTop h4 {flex:1;min-width:0}
+#unitDirectoryView .unitCall {background:var(--book-card);border-color:#b9c9b7}
+#unitDirectoryView .unitCall:hover {background:var(--book-soft);border-color:var(--book-action)}
+#unitDirectoryClear {min-width:44px;min-height:44px}
+body .adminEditableIdentity {align-items:flex-start}
+body .adminEditableIdentity :is(strong,h3) {flex:1;margin-block:0;line-height:1.4}
+body .adminEditableIdentity > :is(.adminPencil,span:has(.adminPencil)) {flex:0 0 44px}
+body #list .hasAdminPencil > .adminPencil {top:8px;inset-inline-end:8px}
+body #app #list .hasAdminPencil > .contactRowMain {padding-inline-end:60px}
+body .adminPencil:active {background:var(--book-soft);color:var(--book-ink)}
+
+/* Contact cards and forms: stable headers and aligned field grids. */
+:is(#contactDetailSheet,#contactAddModal,#myProfileModal,#contactReportModal,#adminEditModal) .adminEditableIdentity {min-width:0}
+:is(#contactAddModal,#myProfileModal,#contactReportModal,#adminEditModal,#adminManagerModal,#adminReasonModal) .adminModalHeader > :first-child {min-width:0}
+:is(#contactAddModal,#myProfileModal,#adminEditModal) .adminFormGrid {align-items:start;column-gap:12px;row-gap:14px}
+:is(#contactAddModal,#myProfileModal,#contactReportModal,#adminEditModal) .adminFormField {min-width:0}
+:is(#contactAddModal,#myProfileModal,#contactReportModal,#adminEditModal) :is(input,select,textarea) {box-sizing:border-box;max-width:100%}
+#contactDetailSheet .contactDetailField {background:var(--book-card)}
+#contactDetailSheet .contactDetailFieldValue {overflow-wrap:anywhere}
+#contactReportModal .contactReportSubject {background:var(--book-card);border:1px solid var(--book-line)}
+
+/* Lists retain their dates, grouping, warnings and useful search feedback. */
+#app :is(#monthlyInternsView,#pharmacologyView) .monthlyInternsViewHeader {align-items:flex-start;gap:10px}
+#app :is(#monthlyInternsView,#pharmacologyView) .monthlyInternsViewHeading {min-width:0}
+#app :is(#monthlyInternsView,#pharmacologyView) .monthlyInternsViewHeading h2 {margin-block:0 6px}
+#app #pharmacologyView .pharmacologyCard {border-inline-start-width:1px}
+#app #monthlyInternsView .monthlyInternItem {align-items:flex-start}
+#app #monthlyInternsView .monthlyInternContent {min-width:0}
+#app #monthlyInternsView .monthlyInternSecondaryActions {flex-wrap:wrap;gap:4px}
+
+/* Downloads: equal choice weight, explicit file handoff remains unchanged. */
+#downloadToolsModal .downloadToolRow:first-child {background:var(--book-card)}
+#downloadToolsModal .downloadToolRow:hover {background:var(--book-soft);border-color:#9eb6a2}
+#recentContactsModal .toolModalIcon {display:none}
+#recentContactsModal .toolModalHeading {min-width:0}
+#recentContactsModal .recentContactRow {min-width:0;align-items:start}
+#recentContactsModal .recentContactText {min-width:0;overflow-wrap:anywhere}
+#recentContactsModal .recentModalSelectionTools {gap:8px;flex-wrap:wrap}
+#importGuidePage .guideHelp {margin-block:8px}
+
+/* Management: paper sections, predictable action and state alignment. */
+#adminPanel .adminHeader {background:transparent;border-bottom:1px solid var(--book-line);border-radius:0;padding-inline:0}
+#adminPanel :is(.adminHeaderTitle,.adminHeaderTitleRow) {color:var(--book-ink)}
+#adminPanel .adminBackBtn {background:var(--book-card);color:var(--book-action);border:1px solid #b9c9b7}
+#adminPanel .adminPersonEntry {align-items:center;gap:6px}
+#adminPanel .adminPersonRow {gap:8px}
+#adminPanel .adminPersonRowState {max-width:30%;align-self:center}
+#adminPanel .adminMiniStatus {border:1px solid var(--book-line);border-radius:9px;background:var(--book-card);font-weight:600}
+#adminPanel .adminSystemGroup:first-child {background:var(--book-card)}
+#adminFocusSheet .adminInfoRow {gap:12px;min-width:0}
+#adminFocusSheet .adminInfoRow :is(strong,span) {min-width:0;overflow-wrap:anywhere}
+:is(#monthlyInternsAdminModal,#pharmacologyAdminModal) .adminModalHeader {align-items:flex-start;gap:12px}
+:is(#monthlyInternsAdminModal,#pharmacologyAdminModal) .adminModalHeader > div {min-width:0}
+#monthlyInternsAdminModal :is(.internAccessBoundary,.internCurrentList) {background:var(--book-card);border-color:var(--book-line)}
+#pharmacologyAdminModal :is(.adminLoadRoster,.pharmacologyPrompt) {background:var(--book-card);border-color:var(--book-line)}
+
+@media(max-width:350px) {
+  body #departmentSheet .departmentList {grid-template-columns:minmax(0,1fr)}
+  #adminPanel .adminPersonRowState {max-width:32%}
+  #app #activeDirectoryFilter {flex-wrap:wrap}
+  #app #activeDirectoryFilter .directoryScopeSelect {flex:1 1 100%;width:100%}
+}
+@media(prefers-reduced-motion:reduce) {
+  #login :is(.authRoutingDots span,.passwordRecoveryPulse span) {animation:none}
+  #departmentSheet .departmentOption,#unitDirectoryView .unitCall {transition:none}
+}
+/* The institute shortcut had its own legacy ID color. */
+body #departmentSheet #institutesFilterBtn,
+body.authAdminSurface #departmentSheet #institutesFilterBtn {background:var(--book-card);color:var(--book-ink)}
+body #departmentSheet .departmentList .departmentOption.active,
+body #departmentSheet .departmentList .departmentOption:hover,
+body #departmentSheet #institutesFilterBtn:hover,
+body.authAdminSurface #departmentSheet #institutesFilterBtn:hover {background:var(--book-soft);border-color:var(--book-action)}
+/* Keep search hints readable in WebKit, which uses a lighter UA placeholder. */
+:is(#unitDirectorySearch,#departmentSearchInput,#monthlyInternsSearchInput,#adminSearchInput)::placeholder {color:#576b5e;opacity:1}
+#app #monthlyInternsStatus.empty > span {color:var(--book-muted)}
+body.authAdminSurface #adminPanel .adminHeaderTop {background:transparent;color:var(--book-ink);border-radius:0;padding:4px 0 12px}
+body.authAdminSurface #adminPanel .adminHeaderTitle {color:var(--book-ink)}
+body.authAdminSurface #adminPanel .adminBackBtn {background:var(--book-card);color:var(--book-action);border-color:#b9c9b7}
+#adminPanel .adminPersonRowContent .adminPersonPhone {white-space:nowrap}
+#pharmacologyAdminModal #pharmacologyJsonInput::placeholder {color:#576b5e;opacity:1}
+/* Standalone email replacement follows the same entry header and paper fields. */
+body.authAdminSurface.book-email .emailUpdateBrand {background:transparent;border-radius:0;padding:2px 0 16px;border-bottom:1px solid var(--book-line)}
+body.authAdminSurface.book-email .card input::placeholder {color:#576b5e;opacity:1}
+body.authAdminSurface.book-email .card .emailGuidance {background:transparent;border-top:1px solid var(--book-line);border-radius:0;padding:12px 0 4px}
