@@ -1,0 +1,22 @@
+/* Compact directory rows and direct hospital selection. */
+#app .laboratoryHospitalPicker:not([hidden]){margin:10px 0 12px}
+#app .laboratoryHospitalChoices{display:flex;flex-wrap:wrap;gap:8px}
+#app .laboratoryHospitalChoices button{flex:1 1 84px;min-width:0;min-height:44px;padding:7px 10px;border:1px solid var(--book-line);border-radius:12px;background:var(--book-card);color:var(--book-action);font:inherit;font-size:16px;font-weight:680}
+#app .laboratoryHospitalChoices button[aria-pressed="true"]{background:#214737;border-color:#214737;color:#fffef9}
+#app .laboratoryHospitalChoices button[hidden]{display:none}
+#app .laboratoryHospitalChoices button:focus-visible,#app #unitDirectoryView .unitCall:focus-visible{outline:2px solid var(--book-action);outline-offset:2px}
+#app #unitDirectoryView .unitDirectoryHeading{padding-bottom:4px}
+#app #unitDirectoryView .unitGroup>h3{margin-top:10px;padding:5px 4px}
+#app #unitDirectoryView .unitPhoneRow.searchContactRow{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;column-gap:9px;row-gap:3px;padding:5px 4px}
+#app #unitDirectoryView .unitIdentity .contactName{font-size:16px}
+#app #unitDirectoryView .unitIdentity .searchContactDepartment{font-size:12px}
+#app #unitDirectoryView .unitNumbers{gap:0}
+#app #unitDirectoryView .unitCall{grid-template-columns:minmax(0,1fr) 32px;gap:4px}
+#app #unitDirectoryView .unitPhoneIdentity{gap:0}
+#app #unitDirectoryView .unitLineLabel{font-size:11px}
+#app #unitDirectoryView .unitCall .contactRowPhone{font-size:clamp(11px,3.55vw,15px)}
+#app #unitDirectoryView .contactIconAction.call{width:32px;height:32px;min-height:32px;padding:5px;border-radius:9px}
+#app #unitDirectoryView .unitNumberEditor{grid-column:1/-1}
+
+#app .laboratoryHospitalChoices button[data-lab-hospital="other"]:not([hidden]){flex:0 0 100%;min-height:44px;background:transparent;border-color:transparent;color:var(--book-action);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+#app .laboratoryHospitalChoices button[data-lab-hospital="other"][aria-pressed="true"]{border-color:var(--book-line);text-decoration:none}

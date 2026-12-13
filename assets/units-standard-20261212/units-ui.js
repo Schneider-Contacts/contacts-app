@@ -168,13 +168,13 @@
       for(const unit of group){const row=document.createElement('article');row.className='unitPhoneRow searchContactRow';row.dataset.unitId=unit.id;
         const identity=document.createElement('div');identity.className='unitIdentity contactRowContent';
         if(mayEditCatalog()){const top=document.createElement('div');top.className='unitIdentityTop';top.append(text('h4',unit.name,'contactName'));const editButton=text('button','','unitEditButton adminPencil');editButton.innerHTML=adminPencilIcon_();editButton.type='button';editButton.dataset.unitId=unit.id;editButton.setAttribute('aria-label','עריכה — מספרי הטלפון של '+unit.name);editButton.disabled=Boolean(editing);editButton.setAttribute('aria-expanded',String(editing?.unitId===unit.id));if(editing?.unitId===unit.id)editButton.setAttribute('aria-controls','unitNumberEditor');editButton.onclick=()=>openEdit(unit.id);top.append(editButton);identity.append(top)}else identity.append(text('h4',unit.name,'contactName'));
-        if(unit.hospital)identity.append(text('p',unit.hospital,'searchContactDepartment'));row.append(identity);
+        if(unit.hospital && normal(unit.hospital)!=='שניידר')identity.append(text('p',unit.hospital,'searchContactDepartment'));row.append(identity);
         const numbers=document.createElement('div');numbers.className='unitNumbers';
         unit.phones.forEach((phone,index)=>{
           const link=document.createElement('a');link.className='unitNumberLine unitCall';link.href='tel:'+phone.number;link.setAttribute('aria-label',`חיוג אל ${unit.name}${phone.label?' — '+phone.label:''}: ${formatPhoneForDisplay(phone.number)}`);
           const facts=document.createElement('span');facts.className='unitPhoneIdentity contactRowContent';if(phone.label)facts.append(text('span',phone.label,'unitLineLabel searchContactRole'));
           const number=text('bdi',formatPhoneForDisplay(phone.number),'contactRowPhone');number.dir='ltr';facts.append(number);
-          const action=document.createElement('span');action.className='contactIconAction call';action.setAttribute('aria-hidden','true');action.innerHTML=getDirectoryIconSvg_('phone');action.append(text('span','חיוג'));
+          const action=document.createElement('span');action.className='contactIconAction call';action.setAttribute('aria-hidden','true');action.innerHTML=getDirectoryIconSvg_('phone');
           link.append(facts,action);numbers.append(link)});row.append(numbers);if(editing?.unitId===unit.id)row.append(makeEditor(unit));section.append(row);
       }content.append(section);
     }

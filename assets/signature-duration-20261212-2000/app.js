@@ -1248,7 +1248,7 @@ function contactMatchesQuickFilter(contact, filterName) {
 function getQuickFilterContacts() {
   if (!isQuickFilterActive()) return [...contacts];
   return contacts.filter(contact => contactMatchesQuickFilter(contact, activeQuickFilter) &&
-    (activeQuickFilter !== "labs" || activeLaboratoryHospital === "all" ||
+    (activeQuickFilter !== "labs" ||
       getLaboratoryHospitalGroup_(contact).key === activeLaboratoryHospital));
 }
 
@@ -1296,8 +1296,15 @@ function updateDirectoryContext_() {
   }
   const hospitalField = document.getElementById("laboratoryHospitalField");
   if (hospitalField) hospitalField.hidden = activeQuickFilter !== "labs";
-  const hospitalSelect = document.getElementById("laboratoryHospitalSelect");
-  if (hospitalSelect) hospitalSelect.value = activeLaboratoryHospital;
+  if (hospitalField && activeQuickFilter === "labs") {
+    for (const button of hospitalField.querySelectorAll("[data-lab-hospital]")) {
+      const key = button.dataset.labHospital;
+      button.setAttribute("aria-pressed", String(key === activeLaboratoryHospital));
+      if (key === "other") button.hidden = key !== activeLaboratoryHospital &&
+        !contacts.some(contact => contactMatchesQuickFilter(contact, "labs") &&
+          getLaboratoryHospitalGroup_(contact).key === key);
+    }
+  }
   const globalSearch = document.getElementById("directoryGlobalSearchBtn");
   if (globalSearch) globalSearch.hidden = activeQuickFilter === "all";
   const input = document.getElementById("searchInput");
@@ -16187,7 +16194,9 @@ function show(list) {
   if (!list.length) {
     document.getElementById("list").innerHTML = "";
 
-    if (destination) {
+    if (destination || (activeQuickFilter === "labs" && activeLaboratoryHospital === "all")) {
+      const summary = document.getElementById("resultsSummary");
+      if (summary) summary.textContent = "";
       setListStatus("", "");
     } else if (shouldShowNoResults()) {
       const searchAll = document.getElementById("directorySearchAllBtn");
@@ -16231,7 +16240,7 @@ function show(list) {
   let lastLaboratoryGroup = "";
 
   getLaboratoryGroupedDisplayList_(list).forEach(({ contact: c, group }) => {
-    if (group && group.key !== lastLaboratoryGroup) {
+    if (group && group.key !== activeLaboratoryHospital && group.key !== lastLaboratoryGroup) {
       html += `
         <div class="laboratoryResultGroupHeading">
           <span>${escapeHtml(group.label)}</span>

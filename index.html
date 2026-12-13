@@ -61,6 +61,7 @@
 <link rel="stylesheet" href="assets/whole-review-20261212/ui.css">
 <link rel="stylesheet" href="assets/units-standard-20261212/ui.css">
 <link rel="stylesheet" href="assets/brand-refresh-20261212/brand.css">
+<link rel="stylesheet" href="assets/unit-lab-compact-20261213.css">
 </head>
 <body class="authAdminSurface">
 
@@ -432,15 +433,6 @@
       <option value="labs">מעבדות</option>
       <option value="__departments__">אנשי קשר לפי מחלקה…</option>
     </select>
-    <label id="laboratoryHospitalField" class="laboratoryHospitalField" hidden>
-      <span class="srOnly">בית חולים למעבדות</span>
-      <select id="laboratoryHospitalSelect" onchange="changeLaboratoryHospital_(this.value)">
-        <option value="all">כל האתרים</option>
-        <option value="schneider">שניידר</option>
-        <option value="beilinson">בילינסון</option>
-        <option value="other">נוספות</option>
-      </select>
-    </label>
     <button type="button" id="directoryGlobalSearchBtn" class="directoryGlobalSearchBtn" onclick="clearActiveDirectoryFilter_()" aria-label="חיפוש בכל הספר עם אותו טקסט" hidden>בכל הספר</button>
   </div>
 </div>
@@ -470,6 +462,14 @@
       <button type="button" id="selectionModeBtn" class="directoryToolbarBtn" onclick="toggleSelectionMode_()" hidden>בחירה</button>
     </div>
   </div>
+
+  <section id="laboratoryHospitalField" class="laboratoryHospitalPicker" aria-label="בית חולים למעבדות" hidden>
+  <div class="laboratoryHospitalChoices" role="group" aria-label="בחירת בית חולים">
+    <button type="button" data-lab-hospital="schneider" aria-pressed="false" onclick="changeLaboratoryHospital_('schneider')">שניידר</button>
+    <button type="button" data-lab-hospital="beilinson" aria-pressed="false" onclick="changeLaboratoryHospital_('beilinson')">בילינסון</button>
+    <button type="button" data-lab-hospital="other" aria-pressed="false" onclick="changeLaboratoryHospital_('other')" hidden>נוספות</button>
+  </div>
+</section>
 
   <div id="homeDashboard" class="homeDashboard">
     <section id="provisionalAccessCard" class="provisionalAccessCard" hidden aria-live="polite">
@@ -1133,11 +1133,11 @@
   <script src="assets/screen-polish-20261212/dialog-accessibility.js"></script>
   <script src="pharmacology-roster.js?v=20261110-paste-v1"></script>
   <script src="assets/admin-edit-focus-20261212/pharmacology-ui.js"></script>
-  <script src="assets/signature-duration-20261212-2000/app.js"></script>
+  <script src="assets/signature-duration-20261212-2000/app.js?v=20261213-unit-lab"></script>
   <script src="assets/pine-20261211-9cfbaa7e271d/book-navigation.js?v=20261211-connected-v1"></script>
 
 <script src="assets/pine-20261211-9cfbaa7e271d/auth-admin-shell.js?v=20261211-connected-v1"></script>
 <script src="assets/pine-20261211-9cfbaa7e271d/auth-feedback.js?v=20261211-connected-v1"></script>
-<script src="assets/units-standard-20261212/units-ui.js"></script>
+<script src="assets/units-standard-20261212/units-ui.js?v=20261213-unit-lab"></script>
 </body>
 </html>
