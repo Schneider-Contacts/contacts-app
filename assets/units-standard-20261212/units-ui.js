@@ -67,15 +67,21 @@
     if(!/^\+972[2-9]\d{7,8}$/.test(canonical))throw unitEditError('unit-number-invalid');
     return canonical;
   }
+  function normaliseEditedName(value) {
+    const name=String(value||'').trim();
+    if(!name || name.length>120)throw unitEditError('unit-name-invalid');
+    return name;
+  }
   function unitEditIdentity(unit) {
     return JSON.stringify([unit.id,unit.name,unit.kind,unit.hospital,
       (Array.isArray(unit.phones)?unit.phones:[]).map(phone=>[phone.number,String(phone.label||'')])]);
   }
-  async function persistUnitNumbers(edit, values) {
+  async function persistUnitDetails(edit, nameValue, values) {
     if(!mayEditCatalog()||!firebaseApi||!db||auth.currentUser.uid!==edit.uid)throw unitEditError('unit-admin-required');
+    const name=normaliseEditedName(nameValue);
     const numbers=values.map(normaliseEditedNumber);
     if(numbers.length!==edit.numbers.length||!numbers.length)throw unitEditError('unit-conflict');
-    if(numbers.every((number,index)=>number===edit.numbers[index]))return {unchanged:true};
+    if(name===edit.name&&numbers.every((number,index)=>number===edit.numbers[index]))return {unchanged:true};
     const reference=firebaseApi.doc(db,...catalogPath);
     const nextVersion='unit-edit-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
     return firebaseApi.runTransaction(db, async transaction=>{
@@ -88,7 +94,7 @@
       const target=matches[0];
       if(!Array.isArray(target.phones)||target.phones.length!==numbers.length)throw unitEditError('unit-conflict');
       const next={...current,version:nextVersion,units:current.units.map(unit=>unit.id===edit.unitId?
-        {...unit,phones:unit.phones.map((phone,index)=>({...phone,number:numbers[index]}))}:unit)};
+        {...unit,name,phones:unit.phones.map((phone,index)=>({...phone,number:numbers[index]}))}:unit)};
       transaction.set(reference,next);
       return {catalog:next};
     });
@@ -107,13 +113,18 @@
     const unit=state.catalog.units.find(value=>value.id===unitId);
     if(!unit||!Array.isArray(unit.phones)||typeof state.catalog.version!=='string')return;
     notice='';editing={unitId,version:state.catalog.version,identity:unitEditIdentity(unit),
-      numbers:unit.phones.map(phone=>phone.number),labels:unit.phones.map(phone=>String(phone.label||'')),
+      name:String(unit.name||'').trim(),numbers:unit.phones.map(phone=>phone.number),labels:unit.phones.map(phone=>String(phone.label||'')),
       uid:auth.currentUser.uid,serial:++editSerial,saving:false};
     render();const first=content.querySelector('.unitEditInput');first?.focus({preventScroll:true});content.querySelector('#unitNumberEditor')?.scrollIntoView({block:'nearest',behavior:'auto'});
   }
   function makeEditor(unit) {
     const edit=editing,form=document.createElement('form');form.id='unitNumberEditor';form.className='unitNumberEditor';form.setAttribute('aria-labelledby','unitNumberEditorTitle');
-    const title=text('h5','עריכת מספרים');title.append(text('span',' — '+unit.name,'srOnly'));title.id='unitNumberEditorTitle';form.append(title);
+    const title=text('h5','עריכת יחידה');title.append(text('span',' — '+unit.name,'srOnly'));title.id='unitNumberEditorTitle';form.append(title);
+    const nameField=document.createElement('div');nameField.className='unitEditField';
+    const nameLabel=text('label','שם היחידה');nameLabel.htmlFor='unitEditName';
+    const nameInput=document.createElement('input');nameInput.id=nameLabel.htmlFor;nameInput.className='unitEditInput unitEditName';nameInput.type='text';nameInput.dir='auto';nameInput.maxLength=120;nameInput.autocomplete='off';nameInput.value=edit.name;nameInput.setAttribute('aria-describedby','unitEditNameError');
+    const nameError=text('p','','unitEditFieldError');nameError.id='unitEditNameError';nameField.append(nameLabel,nameInput,nameError);form.append(nameField);
+    nameInput.addEventListener('input',()=>{nameInput.removeAttribute('aria-invalid');nameError.textContent=''});
     const help=text('p','הזינו מספר מלא, כולל קידומת.','unitEditHelp');help.id='unitNumberEditorHelp';form.append(help);
     edit.numbers.forEach((number,index)=>{
       const field=document.createElement('div');field.className='unitEditField';const label=text('label',edit.labels[index]||('קו '+(index+1)));label.htmlFor='unitEditPhone'+index;
@@ -125,23 +136,24 @@
     const actions=document.createElement('div');actions.className='unitEditActions';const save=text('button','שמירה','unitEditSave');save.type='submit';const cancel=text('button','ביטול','unitEditCancel');cancel.type='button';cancel.onclick=cancelEdit;actions.append(save,cancel);form.append(actions);
     form.addEventListener('submit',async event=>{
       event.preventDefault();if(editing!==edit||edit.saving)return;
-      if(!mayEditCatalog()){message.textContent='אין הרשאה לערוך מספרים.';return}
-      const inputs=[...form.querySelectorAll('input')];let firstInvalid=null;
+      if(!mayEditCatalog()){message.textContent='אין הרשאה לערוך את היחידה.';return}
+      const inputs=[...form.querySelectorAll('input[type="tel"]')];let firstInvalid=null;
+      try{normaliseEditedName(nameInput.value);nameInput.removeAttribute('aria-invalid');nameError.textContent=''}catch(error){nameInput.setAttribute('aria-invalid','true');nameError.textContent='יש להזין שם יחידה באורך של עד 120 תווים.';firstInvalid=nameInput}
       for(const [index,input] of inputs.entries()){try{normaliseEditedNumber(input.value);input.removeAttribute('aria-invalid');form.querySelector('#unitEditError'+index).textContent=''}catch(error){input.setAttribute('aria-invalid','true');form.querySelector('#unitEditError'+index).textContent='יש להזין מספר טלפון מלא כולל קידומת, לא שלוחה בלבד.';firstInvalid ||= input}}
       if(firstInvalid){firstInvalid.focus();return}
-      edit.saving=true;form.setAttribute('aria-busy','true');for(const element of [...inputs,save,cancel])element.disabled=true;save.textContent='שומרים…';message.textContent='שומרים את המספרים וממתינים לאישור…';
+      edit.saving=true;form.setAttribute('aria-busy','true');for(const element of [nameInput,...inputs,save,cancel])element.disabled=true;save.textContent='שומרים…';message.textContent='שומרים את פרטי היחידה…';
       try {
-        const result=await persistUnitNumbers(edit,inputs.map(input=>input.value));
+        const result=await persistUnitDetails(edit,nameInput.value,inputs.map(input=>input.value));
         if(!opened||editing!==edit||edit.serial!==editSerial||!mayEditCatalog())return;
-        if(result.unchanged){notice='לא היו שינויים לשמירה.'}else{state={phase:'ready',catalog:result.catalog,units:parseCatalog(result.catalog)};notice='המספרים נשמרו.'}
+        if(result.unchanged){notice='לא היו שינויים לשמירה.'}else{state={phase:'ready',catalog:result.catalog,units:parseCatalog(result.catalog)};notice='פרטי היחידה נשמרו.'}
         editing=null;editSerial++;render();focusEditButton(unit.id);
       }catch(error){
         if(!opened||editing!==edit||edit.serial!==editSerial)return;
-        edit.saving=false;form.removeAttribute('aria-busy');for(const element of [...inputs,save,cancel])element.disabled=false;save.textContent='שמירה';
+        edit.saving=false;form.removeAttribute('aria-busy');for(const element of [nameInput,...inputs,save,cancel])element.disabled=false;save.textContent='שמירה';
         if(error.code==='unit-conflict'){
           message.textContent='הרשימה השתנתה מאז פתיחת העריכה. השינויים כאן לא נשמרו. אפשר לבטל או לטעון את הגרסה העדכנית ולהתחיל שוב.';
           if(!form.querySelector('.unitEditReload')){const reload=text('button','טעינת הגרסה העדכנית','unitEditReload');reload.type='button';reload.onclick=async()=>{if(editing?.saving)return;editing=null;editSerial++;await load();if(opened)heading.focus({preventScroll:true})};actions.append(reload)}
-        }else message.textContent=['permission-denied','unit-admin-required'].includes(error.code)?'אין הרשאה לשמור את השינוי. המספרים לא עודכנו.':'לא התקבל אישור לשמירה. השינויים נשארו בטופס; אפשר לנסות שוב או לבטל.';
+        }else message.textContent=['permission-denied','unit-admin-required'].includes(error.code)?'אין הרשאה לשמור את השינוי. פרטי היחידה לא עודכנו.':'לא התקבל אישור לשמירה. השינויים נשארו בטופס; אפשר לנסות שוב או לבטל.';
         message.focus({preventScroll:true});message.scrollIntoView({block:'nearest',behavior:'auto'});
       }
     });return form;
@@ -167,7 +179,7 @@
       const section=document.createElement('section');section.className='unitGroup';section.append(text('h3',label));
       for(const unit of group){const row=document.createElement('article');row.className='unitPhoneRow searchContactRow';row.dataset.unitId=unit.id;
         const identity=document.createElement('div');identity.className='unitIdentity contactRowContent';
-        if(mayEditCatalog()){const top=document.createElement('div');top.className='unitIdentityTop';top.append(text('h4',unit.name,'contactName'));const editButton=text('button','','unitEditButton adminPencil');editButton.innerHTML=adminPencilIcon_();editButton.type='button';editButton.dataset.unitId=unit.id;editButton.setAttribute('aria-label','עריכה — מספרי הטלפון של '+unit.name);editButton.disabled=Boolean(editing);editButton.setAttribute('aria-expanded',String(editing?.unitId===unit.id));if(editing?.unitId===unit.id)editButton.setAttribute('aria-controls','unitNumberEditor');editButton.onclick=()=>openEdit(unit.id);top.append(editButton);identity.append(top)}else identity.append(text('h4',unit.name,'contactName'));
+        if(mayEditCatalog()){const top=document.createElement('div');top.className='unitIdentityTop';top.append(text('h4',unit.name,'contactName'));const editButton=text('button','','unitEditButton adminPencil');editButton.innerHTML=adminPencilIcon_();editButton.type='button';editButton.dataset.unitId=unit.id;editButton.setAttribute('aria-label','עריכת '+unit.name);editButton.disabled=Boolean(editing);editButton.setAttribute('aria-expanded',String(editing?.unitId===unit.id));if(editing?.unitId===unit.id)editButton.setAttribute('aria-controls','unitNumberEditor');editButton.onclick=()=>openEdit(unit.id);top.append(editButton);identity.append(top)}else identity.append(text('h4',unit.name,'contactName'));
         if(unit.hospital && normal(unit.hospital)!=='שניידר')identity.append(text('p',unit.hospital,'searchContactDepartment'));row.append(identity);
         const numbers=document.createElement('div');numbers.className='unitNumbers';
         unit.phones.forEach((phone,index)=>{

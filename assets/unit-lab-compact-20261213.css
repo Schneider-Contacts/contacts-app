@@ -20,3 +20,5 @@
 
 #app .laboratoryHospitalChoices button[data-lab-hospital="other"]:not([hidden]){flex:0 0 100%;min-height:44px;background:transparent;border-color:transparent;color:var(--book-action);font-size:14px;text-decoration:underline;text-underline-offset:3px}
 #app .laboratoryHospitalChoices button[data-lab-hospital="other"][aria-pressed="true"]{border-color:var(--book-line);text-decoration:none}
+
+#app #unitDirectoryView .unitEditName{text-align:start;direction:rtl}
