@@ -81,6 +81,8 @@
     const name=normaliseEditedName(nameValue);
     const numbers=values.map(normaliseEditedNumber);
     if(numbers.length!==edit.numbers.length||!numbers.length)throw unitEditError('unit-conflict');
+    // A unit's displayed numbers are unique regardless of their labels. Reject rather than discard a line.
+    if(new Set(numbers).size!==numbers.length)throw unitEditError('unit-number-duplicate');
     if(name===edit.name&&numbers.every((number,index)=>number===edit.numbers[index]))return {unchanged:true};
     const reference=firebaseApi.doc(db,...catalogPath);
     const nextVersion='unit-edit-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
@@ -153,6 +155,8 @@
         if(error.code==='unit-conflict'){
           message.textContent='הרשימה השתנתה מאז פתיחת העריכה. השינויים כאן לא נשמרו. אפשר לבטל או לטעון את הגרסה העדכנית ולהתחיל שוב.';
           if(!form.querySelector('.unitEditReload')){const reload=text('button','טעינת הגרסה העדכנית','unitEditReload');reload.type='button';reload.onclick=async()=>{if(editing?.saving)return;editing=null;editSerial++;await load();if(opened)heading.focus({preventScroll:true})};actions.append(reload)}
+        }else if(error.code==='unit-number-duplicate'){
+          message.textContent='אותו מספר מופיע יותר מפעם אחת ביחידה, גם אם תוויות הקווים שונות. השינויים לא נשמרו. יש לתקן את המספרים ולנסות שוב.';
         }else message.textContent=['permission-denied','unit-admin-required'].includes(error.code)?'אין הרשאה לשמור את השינוי. פרטי היחידה לא עודכנו.':'לא התקבל אישור לשמירה. השינויים נשארו בטופס; אפשר לנסות שוב או לבטל.';
         message.focus({preventScroll:true});message.scrollIntoView({block:'nearest',behavior:'auto'});
       }
