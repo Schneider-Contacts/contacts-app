@@ -62,6 +62,7 @@
 <link rel="stylesheet" href="assets/units-standard-20261212/ui.css">
 <link rel="stylesheet" href="assets/brand-refresh-20261212/brand.css">
 <link rel="stylesheet" href="assets/unit-lab-compact-20261213.css?v=unit-name">
+<link rel="stylesheet" href="assets/admin-home-queue-20261221/ui.css">
 </head>
 <body class="authAdminSurface">
 
@@ -484,12 +485,12 @@
       <a id="provisionalAdminWhatsappLink" class="provisionalAdminWhatsappLink" href="#" target="_blank" rel="noopener" hidden>שלח WhatsApp למנהל</a>
     </section>
 
-    <section id="adminPendingHomeCard" class="adminPendingHomeCard" hidden>
+    <section id="adminPendingHomeCard" class="adminPendingHomeCard" hidden aria-live="polite">
       <div>
         <strong>ניהול</strong>
         <small id="adminPendingHomeSummary"></small>
       </div>
-      <button type="button" onclick="openAdminPanel()">פתיחת לטיפול</button>
+      <button type="button" onclick="openAdminHomeQueue_()" aria-controls="adminPanel">לטיפול בפניות</button>
     </section>
 
     <section id="adminSystemHomeCard" class="adminPendingHomeCard adminSystemHomeCard" hidden aria-live="polite">
@@ -1133,11 +1134,12 @@
   <script src="assets/screen-polish-20261212/dialog-accessibility.js"></script>
   <script src="pharmacology-roster.js?v=20261110-paste-v1"></script>
   <script src="assets/admin-edit-focus-20261212/pharmacology-ui.js"></script>
-  <script src="assets/signature-duration-20261212-2000/app.js?v=20261213-unit-lab"></script>
+  <script src="assets/signature-duration-20261212-2000/app.js?v=20261221-admin-home-queue"></script>
   <script src="assets/pine-20261211-9cfbaa7e271d/book-navigation.js?v=20261211-connected-v1"></script>
 
 <script src="assets/pine-20261211-9cfbaa7e271d/auth-admin-shell.js?v=20261211-connected-v1"></script>
 <script src="assets/pine-20261211-9cfbaa7e271d/auth-feedback.js?v=20261211-connected-v1"></script>
 <script src="assets/units-standard-20261212/units-ui.js?v=20261220-unit-number-duplicates"></script>
+<script src="assets/admin-home-queue-20261221/queue.js"></script>
 </body>
 </html>
