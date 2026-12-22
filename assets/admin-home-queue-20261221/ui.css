@@ -1,0 +1,15 @@
+/* The existing Book hides both admin cards. Restore only the pending queue on Home. */
+#app #adminPendingHomeCard{display:none!important}
+#app:has(> #directoryWelcome:not([hidden])) #adminPendingHomeCard:not([hidden]){
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+ gap:12px;margin-block:8px;padding:10px 12px;border:1px solid #D6DED2;
+ border-radius:14px;background:#F0F2E8;color:#23382E;box-shadow:none;
+}
+#app #adminPendingHomeCard>div{min-width:0}
+#app #adminPendingHomeCard strong{display:none}
+#app #adminPendingHomeSummary{display:block;margin:0;font-size:14px;line-height:1.4;color:inherit;overflow-wrap:anywhere}
+#app #adminPendingHomeCard button{min-height:44px;margin:0;padding:8px 12px;border:1px solid #B8C7B5;
+ border-radius:12px;background:#FFFEF9;color:#214737;font:inherit;font-size:14px;white-space:nowrap;cursor:pointer}
+#app #adminPendingHomeCard button:hover{background:#E5EDE0}
+#app #adminPendingHomeCard button:focus-visible{outline:3px solid #386846;outline-offset:3px}
+@media(forced-colors:active){#app #adminPendingHomeCard{border-color:CanvasText}#app #adminPendingHomeCard button{border-color:ButtonText}}

@@ -9420,19 +9420,19 @@ function renderAdminReports() {
 
 // Only collapse an unambiguous join request for the same email AND phone.
 // Contact-only edits and unrelated/legacy verification requests stay independent.
-function getLinkedJoinRequestForUser_(user) {
+function getLinkedJoinRequestForUser_(user, state = null) {
   if (!user || !user.active || !user.phonePermissionActive) return null;
   const email = normalizeEmail(user.email);
   const phone = normalizePhone(user.phone);
-  const verification = getEffectiveVerificationRequestForUser_(user);
+  const verification = getEffectiveVerificationRequestForUser_(user, state);
   if (!email || !phone || !verification ||
       !["pending", "temporary_active"].includes(verification.status) ||
-      !["pending", "temporary", "expired"].includes(getUserAccessState_(user).key) ||
+      !["pending", "temporary", "expired"].includes(getUserAccessState_(user, state).key) ||
       normalizeEmail(verification.email) !== email ||
       (!verification.synthetic && normalizePhone(verification.phone) !== phone)) {
     return null;
   }
-  const matches = adminContactAddRequests.filter(request =>
+  const matches = (state ? state.contactRequests : adminContactAddRequests).filter(request =>
     request.status === "pending" &&
     request.requestType === "contact_add" &&
     request.grantAccessOnApproval === true &&
@@ -9442,13 +9442,17 @@ function getLinkedJoinRequestForUser_(user) {
   return matches.length === 1 ? matches[0] : null;
 }
 
-function getAdminAttentionItems_() {
-  const accessItems = adminAllowedUsers
+function getAdminAttentionItems_(state = null) {
+  const queueUsers = state ? state.users : adminAllowedUsers;
+  const queueContacts = state ? state.contactRequests : adminContactAddRequests;
+  const queueReports = state ? state.reports : adminReports;
+  const queueResets = state ? state.passwordResetRequests : adminPasswordResetRequests;
+  const accessItems = queueUsers
     .map(user => {
-      const accessState = getUserAccessState_(user);
-      const request = getEffectiveVerificationRequestForUser_(user);
+      const accessState = getUserAccessState_(user, state);
+      const request = getEffectiveVerificationRequestForUser_(user, state);
       if (
-        getLinkedJoinRequestForUser_(user) ||
+        getLinkedJoinRequestForUser_(user, state) ||
         !["pending", "temporary", "expired"].includes(accessState.key) ||
         !request ||
         !["pending", "temporary_active"].includes(request.status)
@@ -9467,23 +9471,23 @@ function getAdminAttentionItems_() {
     })
     .filter(Boolean);
 
-  const resetItems = getPendingPasswordResetRequests_().map(request => ({
+  const resetItems = getPendingPasswordResetRequests_(queueResets).map(request => ({
     kind: "reset",
     timestamp: getAdminTimestampMillis_(request.requestedAt),
     data: request
   }));
-  const contactItems = adminContactAddRequests
+  const contactItems = queueContacts
     .filter(request => request.status === "pending")
     .map(request => ({
       kind: "contact",
-      priority: adminAllowedUsers.some(user =>
-        getLinkedJoinRequestForUser_(user) === request &&
-        getEffectiveVerificationRequestForUser_(user).reviewRequestedNow === true
+      priority: queueUsers.some(user =>
+        getLinkedJoinRequestForUser_(user, state) === request &&
+        getEffectiveVerificationRequestForUser_(user, state).reviewRequestedNow === true
       ) ? 1 : 0,
       timestamp: getContactAddRequestTimestamp_(request),
       data: request
     }));
-  const reportItems = adminReports
+  const reportItems = queueReports
     .filter(report => report.status === "open")
     .map(report => ({
       kind: "report",
@@ -12024,15 +12028,15 @@ function openAdminPermissionForEmail_(email) {
   }
 }
 
-function getVerificationRequestByEmail_(email) {
+function getVerificationRequestByEmail_(email, state = null) {
   const normalized = normalizeEmail(email);
-  return adminVerificationRequests.find(
+  return (state ? state.verificationRequests : adminVerificationRequests).find(
     request => normalizeEmail(request.email) === normalized
   ) || null;
 }
 
-function getEffectiveVerificationRequestForUser_(user) {
-  const request = getVerificationRequestByEmail_(user && user.email);
+function getEffectiveVerificationRequestForUser_(user, state = null) {
+  const request = getVerificationRequestByEmail_(user && user.email, state);
   if (request) return request;
 
   if (
@@ -12059,10 +12063,10 @@ function getEffectiveVerificationRequestForUser_(user) {
   };
 }
 
-function getUserAccessState_(user) {
-  const request = getEffectiveVerificationRequestForUser_(user);
-  const isAdminAccount = normalizeEmail(user && user.email) === currentAdminEmail ||
-    adminManagers.some(manager =>
+function getUserAccessState_(user, state = null) {
+  const request = getEffectiveVerificationRequestForUser_(user, state);
+  const isAdminAccount = normalizeEmail(user && user.email) === (state ? state.adminEmail : currentAdminEmail) ||
+    (state ? state.managers : adminManagers).some(manager =>
       manager.active && normalizeEmail(manager.email) === normalizeEmail(user && user.email)
     );
 
@@ -12680,8 +12684,8 @@ async function logAdminAction(action, targetEmail = "", targetId = "") {
   );
 }
 
-function getPendingPasswordResetRequests_() {
-  return adminPasswordResetRequests
+function getPendingPasswordResetRequests_(requests = adminPasswordResetRequests) {
+  return requests
     .filter(request =>
       (
         request.status === "pending" &&
@@ -14211,6 +14215,7 @@ async function initializeFirebase() {
     getDoc: firestoreModule.getDoc,
     getDocFromServer: firestoreModule.getDocFromServer,
     getDocs: firestoreModule.getDocs,
+    getDocsFromServer: firestoreModule.getDocsFromServer,
     getCountFromServer: firestoreModule.getCountFromServer,
     setDoc: firestoreModule.setDoc,
     updateDoc: firestoreModule.updateDoc,
