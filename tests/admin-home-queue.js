@@ -261,4 +261,171 @@ check('the full queue is counted beyond the management display page limit, with 
  const h=makeHarness(data);h.login();await h.api.refresh();eq(h.api.snapshot().total,178);
 });
 
+// Synthetic live SDK. Query registrations, server batches and the local clock
+// are independent. The unchanged one-shot harness is also the differential oracle.
+function live(data = {}) {
+  const h = makeHarness(data);
+  const active = new Set(), history = [], barriers = new Set();
+  let time = now;
+  h.env.Date = class extends Date { static now() { return time; } };
+  h.env.firebaseApi.limit = n => ({limit:n});
+  h.env.firebaseApi.query = (q, part) => part.limit ? {...q,limit:part.limit} : {...q,filter:part};
+  h.env.firebaseApi.onSnapshot = (q, options, next, error) => {
+    eq(options.includeMetadataChanges, true);
+    const watch = { q, next, error };
+    history.push(watch);
+    active.add(watch);
+    return () => active.delete(watch);
+  };
+  h.env.firebaseApi.onSnapshotsInSync = (db, fn) => {
+    barriers.add(fn);
+    return () => barriers.delete(fn);
+  };
+  function send(w, metadata = {}) {
+    const f = w.q.filter;
+    const list = (data[w.q.name] || []).filter(d => !f ||
+      (f.op === 'in' ? f.value.includes(d[f.field]) : f.value === d[f.field]));
+    w.next({metadata: metadata === null ? undefined :
+      {fromCache:false, hasPendingWrites:false, ...metadata},
+      docs: list.slice(0,w.q.limit).map((d,i) => ({id:d.docId || 'id'+i, data:() => ({...d})}))});
+  }
+  const flush = () => [...barriers].forEach(f => f());
+  const source = name => [...active].find(w => w.q.name === name);
+  function batch() {
+    const targets = [...active];
+    targets.forEach(w => send(w));
+    flush();
+    // Initial results of listeners installed by the group callback.
+    for (const w of active) if (!targets.includes(w)) send(w);
+    flush();
+  }
+  function tick() {
+    time += 60000;
+    const jobs = [...h.timers.values()];
+    h.timers.clear();
+    jobs.forEach(f => f());
+  }
+  return {...h, active, history, barriers, source, send, flush, batch, tick,
+    total: () => h.api.snapshot().total};
+}
+check('live: five filtered queries, no polls, no access scans, no duplicate subscriptions',()=>{
+  const h=live({contactAddRequests:[request('1'),request('1')]});
+  h.login();h.batch();eq(h.total(),1);
+  for(let i=0;i<480;i++){h.tick();h.events.focus();h.api.sync();h.observers[0]();}
+  eq(h.history.length,5);eq(h.active.size,5);eq(h.barriers.size,1);eq(h.calls.length,0);
+  ok(h.history.every(w=>w.q.filter));eq(h.source('allowedPhones'),undefined);
+  eq(h.source('allowedUsers').q.filter,{field:'accessReviewRequired',op:'==',value:true});
+  eq(h.source('allowedUsers').q.limit,1);eq(h.source('verificationRequests').q.limit,1);
+  eq(h.source('verificationRequests').q.filter.value,['pending','temporary_active']);
+});
+check('live: no partial initial, multi-query or expanded count, even across late callbacks',()=>{
+  const data={contactAddRequests:[request('join',{email:'new@example.test',phone:'0500000001',grantAccessOnApproval:true})]};
+  const h=live(data);h.login();
+  const initial=[...h.active];
+  for(const w of initial.slice(0,-1)){h.send(w);h.flush();eq(h.total(),null);}
+  h.send(initial.at(-1));eq(h.total(),null);h.flush();eq(h.total(),1);
+  Object.assign(data,access());
+  const old=h.source('verificationRequests');
+  h.send(old);h.flush();eq(h.active.size,6);eq(h.history.length,8);
+  h.send(old,{fromCache:true});old.error(Error('obsolete query'));eq(h.total(),1);
+  h.send(h.source('allowedUsers'));h.send(h.source('verificationRequests'));h.flush();
+  eq(h.total(),1);h.send(h.source('allowedPhones'));h.flush();eq(h.total(),1);
+  data.contactAddRequests.push(request('other'));
+  h.send(h.source('contactAddRequests'));eq(h.total(),1);
+  data.contactReports=[{docId:'r',status:'open'}];
+  h.send(h.source('contactReports'));eq(h.total(),1);h.flush();eq(h.total(),3);
+  data.allowedPhones[0].active=false;h.send(h.source('allowedPhones'));h.flush();eq(h.total(),3);
+  data.contactAddRequests=[];h.send(h.source('contactAddRequests'));h.flush();eq(h.total(),1);
+  data.allowedPhones[0].active=true;h.send(h.source('allowedPhones'));h.flush();eq(h.total(),2);
+  for(let i=0;i<480;i++){h.tick();h.events.focus();}
+  eq(h.history.length,8);eq(h.calls.length,0);
+});
+check('live: expired password reset disappears without an SDK event or a read',()=>{
+  const data={passwordResetRequests:[{docId:'r',status:'pending',requestExpiresAt:now+61000}]};
+  const h=live(data);h.login();h.batch();eq(h.total(),1);eq(h.timers.size,1);
+  h.tick();eq(h.total(),1);h.tick();eq(h.total(),0);eq(h.timers.size,0);
+  eq(h.history.length,5);eq(h.calls.length,0);ok(h.node('adminPendingHomeCard').hidden);
+});
+check('live: every source must be server confirmed and can recover with metadata alone',()=>{
+  const h=live(access());h.login();h.batch();eq(h.total(),1);
+  for(const w of h.active)for(const bad of [null,{fromCache:true},{hasPendingWrites:true}]){
+    h.send(w,bad);h.flush();eq(h.total(),null);eq(h.node('adminPendingHomeSummary').textContent,'');
+    h.send(w);h.flush();eq(h.total(),1);
+  }
+  eq(h.history.length,8);eq(h.calls.length,0);
+});
+check('live: permission denial and network failure detach all sources and back off',()=>{
+  const h=live(access());h.login();h.batch();
+  h.source('allowedPhones').error({code:'permission-denied'});eq(h.total(),null);
+  eq(h.active.size,0);eq(h.barriers.size,0);eq(h.timers.size,1);
+  h.events.focus();h.api.sync();eq(h.history.length,8);eq(h.calls.length,0);
+  h.tick();h.batch();eq(h.total(),1);
+  h.source('contactReports').error({code:'unavailable'});eq(h.total(),null);
+  h.env.logout();h.tick();eq(h.active.size,0);eq(h.timers.size,0);eq(h.history.length,16);
+});
+check('live: ordinary users, unverified admins and unresolved access never subscribe',()=>{
+  for(const options of [{admin:false},{verified:false},{access:false}]){
+    const h=live(access());h.login(options);h.events.focus();h.tick();h.batch();
+    eq(h.history.length,0);eq(h.calls.length,0);eq(h.total(),null);
+  }
+});
+check('live: navigation, page cache, visibility, role change and stale sessions',()=>{
+  const data=access(),h=live(data);h.login();h.batch();eq(h.total(),1);
+  const old=[...h.active],oldFlush=[...h.barriers][0];
+  h.node('directoryWelcome').hidden=true;h.api.sync();eq(h.active.size,0);eq(h.total(),null);
+  h.node('directoryWelcome').hidden=false;h.api.sync();h.batch();eq(h.total(),1);
+  h.env.document.visibilityState='hidden';h.events.visibilitychange();eq(h.active.size,0);
+  h.env.document.visibilityState='visible';h.events.visibilitychange();h.batch();eq(h.total(),1);
+  h.events.pagehide();eq(h.active.size,0);h.events.pageshow();h.batch();eq(h.total(),1);
+  h.env.currentUserHasAppAccess=false;h.env.updateAdminEntryVisibility_();
+  eq(h.active.size,0);eq(h.total(),null);eq(h.barriers.size,0);
+  h.env.logout();data.allowedUsers=[];data.verificationRequests=[];
+  h.login({uid:'second',email:'second@example.test'});h.batch();eq(h.total(),0);
+  old.forEach(w=>{h.send(w);w.error(Error('late'));});oldFlush();eq(h.total(),0);eq(h.active.size,5);
+  h.env.showLoginScreen();eq(h.active.size,0);eq(h.total(),null);
+});
+check('live: a pending verification alone triggers the access join and respects phone aliases',()=>{
+  const data=access();delete data.allowedUsers[0].accessReviewRequired;
+  Object.assign(data.allowedPhones[0],{docId:'legacy-phone',phoneKey:'phone-1'});
+  Object.assign(data.verificationRequests[0],{docId:'legacy-id',email:' NEW@example.test '});
+  const h=live(data);h.login();h.batch();eq(h.total(),1);
+  data.verificationRequests[0].status='approved';h.batch();eq(h.total(),0);
+  data.allowedUsers[0].accessReviewRequired=true;h.batch();eq(h.total(),0);
+  data.verificationRequests=[];h.batch();eq(h.total(),1);
+  data.allowedUsers[0].active=false;h.batch();eq(h.total(),0);
+});
+check('live: no truncation beyond first page, ambiguous joins stay independent',()=>{
+  const data=access(),join={email:'new@example.test',phone:'0500000001',grantAccessOnApproval:true};
+  data.contactAddRequests=Array.from({length:175},(_,i)=>request('r'+i));
+  data.contactAddRequests.push(request('a',join),request('b',join));
+  const h=live(data);h.login();h.batch();eq(h.total(),178);
+  data.contactAddRequests.pop();h.batch();eq(h.total(),176);
+  data.contactAddRequests.at(-1).requestType='self_update';h.batch();eq(h.total(),177);
+});
+check('live: first inactive review flag cannot conceal further requests',()=>{
+  const data=access();data.verificationRequests=[];
+  data.allowedUsers.unshift({docId:'a',active:false,accessReviewRequired:true});
+  const h=live(data);h.login();h.batch();eq(h.total(),1);eq(h.active.size,6);
+  ok([...h.active].every(w=>!w.q.limit));
+});
+check('live: 504 synthetic cold starts agree with the six-read model',async()=>{
+  let cases=0;
+  for(const review of [true,false,undefined])
+  for(const status of ['', 'pending','temporary_active','rejected','revoked','approved'])
+  for(const requestStatus of [null,'pending','approved','temporary_active','rejected','revoked','expired'])
+  for(const variation of ['normal','blocked','missingPhone','verified']){
+    const data=access('new@example.test','0500000001',{active:variation!=='blocked',
+      accessReviewRequired:review,accessReviewStatus:status,
+      authState:variation==='verified'?'verified':'',temporaryAccessUntil:now+600000});
+    if(variation==='missingPhone')data.allowedPhones=[];
+    if(requestStatus)data.verificationRequests[0].status=requestStatus;
+    else data.verificationRequests=[];
+    data.contactAddRequests=[request('a',{email:'new@example.test',phone:'0500000001',
+      grantAccessOnApproval:cases%2===0})];
+    const original=makeHarness(data);original.login();await original.api.refresh();
+    const next=live(data);next.login();next.batch();
+    eq(next.total(),original.api.snapshot().total,'cold case '+cases);cases++;
+  }
+  eq(cases,504);
+});
 for (const {name, fn} of cases) test(name, fn);

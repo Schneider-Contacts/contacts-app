@@ -14226,6 +14226,7 @@ async function initializeFirebase() {
     serverTimestamp: firestoreModule.serverTimestamp,
     increment: firestoreModule.increment,
     onSnapshot: firestoreModule.onSnapshot,
+    onSnapshotsInSync: firestoreModule.onSnapshotsInSync,
     query: firestoreModule.query,
     where: firestoreModule.where,
     orderBy: firestoreModule.orderBy,

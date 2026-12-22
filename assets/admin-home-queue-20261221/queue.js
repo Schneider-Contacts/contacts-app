@@ -8,6 +8,8 @@
   let suspended = false, generation = 0, owner = '', total = null;
   let loadedAt = 0, pending = null, timer = null;
 
+  let stream = null, retryAt = 0;
+
   function identity() {
     const user = typeof auth !== 'undefined' && auth && auth.currentUser;
     if (suspended || !user || !user.uid || user.emailVerified !== true ||
@@ -39,11 +41,23 @@
       }
     }
   }
+  function stopStream() {
+    const previous = stream;
+    stream = null;
+    if (previous) {
+      previous.stopSync();
+      for (const source of previous.sources.values()) source.stop();
+      previous.sources.clear();
+    }
+  }
   function invalidate() {
+    stopStream(); retryAt = 0;
     generation += 1; owner = ''; total = null; loadedAt = 0; pending = null;
     cancelTimer(); render();
   }
   function markStale() {
+    // Live subscriptions receive writes directly. Leaving Home detaches them in sync().
+    if (stream || retryAt) { sync(); return; }
     if (!identity() || owner !== identity()) { invalidate(); return; }
     generation += 1; loadedAt = 0; pending = null;
     cancelTimer(); render();
@@ -53,17 +67,25 @@
     for (const doc of snapshot.docs) unique.set(doc.id, { ...doc.data(), docId: doc.id });
     return [...unique.values()];
   }
+  function filtered(name, field, value) {
+    return firebaseApi.query(firebaseApi.collection(db, name),
+      firebaseApi.where(field, Array.isArray(value) ? 'in' : '==', value));
+  }
+  function tasks() {
+    return [
+      filtered(PASSWORD_RESET_REQUESTS_COLLECTION_NAME, 'status', 'pending'),
+      filtered('contactAddRequests', 'status', 'pending'),
+      filtered('contactReports', 'status', 'open')
+    ];
+  }
+  function confirmed(snapshot) {
+    return snapshot?.metadata?.fromCache === false && snapshot.metadata.hasPendingWrites === false;
+  }
+  // Compatibility with an older cached app.js which did not expose onSnapshotsInSync.
   async function readModel(email) {
-    const collection = name => firebaseApi.collection(db, name);
-    const filtered = (name, statuses) => firebaseApi.query(
-      collection(name), firebaseApi.where('status', statuses.length === 1 ? '==' : 'in',
-        statuses.length === 1 ? statuses[0] : statuses));
     const queries = [
-      collection('allowedUsers'), collection('allowedPhones'),
-      // Keep handled verification records: they override stale legacy review flags.
-      collection('verificationRequests'),
-      filtered(PASSWORD_RESET_REQUESTS_COLLECTION_NAME, ['pending']),
-      filtered('contactAddRequests', ['pending']), filtered('contactReports', ['open'])
+      ...['allowedUsers', 'allowedPhones', 'verificationRequests'].map(name => firebaseApi.collection(db, name)),
+      ...tasks()
     ];
     const read = typeof firebaseApi.getDocsFromServer === 'function'
       ? query => firebaseApi.getDocsFromServer(query)
@@ -71,13 +93,14 @@
     const data = await Promise.all(queries.map(async query => {
       const snapshot = await read(query);
       // getDocs may fall back to cache. Even a server read must not include local pending writes.
-      if (!snapshot.metadata || snapshot.metadata.fromCache !== false ||
-          snapshot.metadata.hasPendingWrites !== false) {
+      if (!confirmed(snapshot)) {
         throw new Error('Admin queue snapshot is not server-confirmed');
       }
       return snapshot;
     }));
-    const [users, phones, verificationRequests, passwordResetRequests, contactRequests, reports] = data.map(rows);
+    return modelFromRows(email, ...data.map(rows));
+  }
+  function modelFromRows(email, users, phones, verificationRequests, passwordResetRequests, contactRequests, reports) {
     const byPhone = new Map(phones.map(phone => [String(phone.phoneKey || phone.docId), phone]));
     return {
       adminEmail: email, managers: [],
@@ -139,10 +162,114 @@
     pending = request;
     return request;
   }
+  function listen(active) {
+    owner = active;
+    const email = normalizeEmail(auth.currentUser.email);
+    const session = { sources: new Map(), stopSync() {} };
+    stream = session;
+    const sources = session.sources;
+    let expanded = false, dirty = false;
+    function current() {
+      if (session !== stream) return false;
+      if (identity() === active && atHome()) return true;
+      invalidate();
+      return false;
+    }
+    function fail() {
+      if (!current()) return;
+      invalidate();
+      console.warn('Admin home queue could not be checked');
+      // Terminal error. Never switch to a second reader, or retry in a tight focus loop.
+      owner = active;
+      retryAt = Date.now() + refreshMs;
+      timer = setTimeout(() => { retryAt = 0; sync(); }, refreshMs);
+    }
+    function watch(key, query) {
+      const source = { data: null, stop() {} };
+      sources.set(key, source);
+      const valid = () => current() && sources.get(key) === source;
+      source.stop = firebaseApi.onSnapshot(query, { includeMetadataChanges: true }, snapshot => {
+        if (!valid()) return;
+        try {
+          dirty = true;
+          cancelTimer();
+          source.data = confirmed(snapshot) ? rows(snapshot) : null;
+          if (!source.data) { total = null; render(); }
+        } catch { fail(); }
+      }, () => { if (valid()) fail(); });
+    }
+    function expand() {
+      // Pending verification can exist without a review flag. A handled record can
+      // also override a flagged user. Preserve legacy normalized emails, aliases
+      // and missing fields by using the original joins once either case is possible.
+      expanded = true;
+      for (const key of ['users', 'verification']) {
+        const old = sources.get(key);
+        sources.delete(key);
+        old.stop();
+      }
+      watch('users', filtered('allowedUsers', 'active', true));
+      watch('phones', firebaseApi.collection(db, 'allowedPhones'));
+      watch('verification', firebaseApi.collection(db, 'verificationRequests'));
+    }
+    function publish(model) {
+      if (!current() || dirty) return;
+      try {
+        const now = Date.now();
+        total = count(model);
+        render();
+        cancelTimer();
+        // An expiring password reset can leave the queue without a database write.
+        const timed = model.passwordResetRequests.some(r =>
+          r.requestExpiresAt && getAdminTimestampMillis_(r.requestExpiresAt) > now);
+        if (timed) timer = setTimeout(() => publish(model), refreshMs);
+      } catch { fail(); }
+    }
+    function flush() {
+      // A change can affect multiple queries. Wait for the SDK's group boundary
+      // AND independently require a clean server snapshot from every source.
+      if (!current() || !dirty || [...sources.values()].some(s => !s.data)) return;
+      try {
+        dirty = false;
+        const data = key => sources.get(key).data;
+        if (!expanded && (data('users').length || data('verification').length)) {
+          expand();
+          return;
+        }
+        publish(modelFromRows(email, data('users'), expanded ? data('phones') : [],
+          data('verification'), data('resets'), data('contacts'), data('reports')));
+      } catch { fail(); }
+    }
+    try {
+      const [resets, contacts, reports] = tasks();
+      watch('resets', resets);
+      watch('contacts', contacts);
+      watch('reports', reports);
+      // Without a review flag or an actionable verification, access cannot count.
+      // Limit only these existence checks. Even an inactive flagged row must trigger
+      // expansion, since another (active) row could be beyond the first result.
+      const first = query => firebaseApi.query(query, firebaseApi.limit(1));
+      watch('users', first(filtered('allowedUsers', 'accessReviewRequired', true)));
+      watch('verification', first(filtered('verificationRequests', 'status', ['pending', 'temporary_active'])));
+      session.stopSync = firebaseApi.onSnapshotsInSync(db, flush);
+    } catch { fail(); }
+  }
   function sync() {
-    if (!identity()) { invalidate(); return; }
-    if (!atHome()) { cancelTimer(); render(); return; }
-    refresh().catch(() => {});
+    const active = identity();
+    if (!active) { invalidate(); return; }
+    if (owner !== active) invalidate();
+    if (!atHome()) {
+      if (stream || retryAt) invalidate();
+      else { cancelTimer(); render(); }
+      return;
+    }
+    if (stream || Date.now() < retryAt) return;
+    cancelTimer(); retryAt = 0;
+    if (typeof firebaseApi.onSnapshot === 'function' && typeof firebaseApi.onSnapshotsInSync === 'function') {
+      listen(active);
+    } else {
+      refresh().catch(() => {});
+    }
   }
   function wrap(name, before, after) {
     const original = window[name];
@@ -169,7 +296,7 @@
     return identity() ? originalSummary.apply(this, args) : Promise.resolve(adminPendingSummary);
   };
   window.openAdminHomeQueue_ = function () {
-    if (!identity() || owner !== identity() || !Number.isInteger(total) || total < 1) {
+    if (!atHome() || !identity() || owner !== identity() || !Number.isInteger(total) || total < 1) {
       invalidate(); return;
     }
     openAdminPanel();
@@ -181,5 +308,7 @@
   }
   document.addEventListener('visibilitychange', sync);
   window.addEventListener('focus', sync);
+  window.addEventListener('pagehide', invalidate);
+  window.addEventListener('pageshow', sync);
   sync();
 })();

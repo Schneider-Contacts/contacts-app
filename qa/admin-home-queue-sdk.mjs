@@ -20,7 +20,7 @@ export const collection=(_db,...parts)=>({path:parts.join('/'),id:parts.at(-1)})
 export const where=(field,op,value)=>({kind:'where',field,op,value});
 export const orderBy=(...args)=>({kind:'orderBy',args});
 export const limit=n=>({kind:'limit',n});
-export const query=(ref,...filters)=>({...ref,filters});
+export const query=(ref,...filters)=>({...ref,filters:[...(ref.filters||[]),...filters]});
 export const getDoc=async ref=>{T.reads.push(ref.path);return snap(ref)};
 export const getDocFromServer=getDoc;
 function list(ref){let docs=Object.keys(T.docs).filter(p=>p.startsWith(ref.path+'/')&&p.split('/').length===ref.path.split('/').length+1).map(p=>snap({path:p,id:p.split('/').at(-1)}));for(const f of ref.filters||[]){if(f.kind==='where')docs=docs.filter(d=>{let v=d.data()[f.field];return f.op==='=='?v===f.value:f.op==='in'?f.value.includes(v):true});if(f.kind==='limit')docs=docs.slice(0,f.n)}return docs}
@@ -36,4 +36,40 @@ export const writeBatch=()=>{const actions=[];return {set:(...args)=>actions.pus
 export const runTransaction=async(_db,fn)=>{const batch=writeBatch();const result=await fn({get:getDoc,set:batch.set,update:batch.update,delete:batch.delete});await batch.commit();return result};
 export const serverTimestamp=()=>Date.now();
 export const increment=n=>n;
-export const onSnapshot=(ref,cb)=>{let active=true;queueMicrotask(async()=>{if(active)cb(ref.path.split('/').length%2?await getDocs(ref):snap(ref))});return()=>{active=false}};
+const originalSnapshot=(ref,cb)=>{let active=true;queueMicrotask(async()=>{if(active)cb(ref.path.split('/').length%2?await getDocs(ref):snap(ref))});return()=>{active=false}};
+
+// The live Home queries share one in-sync event per synthetic server batch.
+const watches = new Set(), barriers = new Set();
+let batch = 0;
+function deliver(targets) {
+  for (const watch of targets) {
+    if (!watches.has(watch)) continue;
+    const {ref, next, fail} = watch;
+    if (T.queueFailure === ref.path) { fail(Error('Synthetic failure')); continue; }
+    const docs = list(ref);
+    next({ docs, metadata: T.missingMetadata === ref.path ? undefined : {
+      fromCache: T.cachedSource === ref.path, hasPendingWrites: T.pendingSource === ref.path
+    }});
+  }
+  for (const flush of [...barriers]) flush();
+}
+const emitQueue = () => {
+  const targets = [...watches], ticket = ++batch;
+  setTimeout(() => { if (ticket === batch) deliver(targets); }, T.queueDelay || 0);
+};
+export const onSnapshot = (ref, options, next, fail) => {
+  if (typeof options === 'function') return originalSnapshot(ref, options);
+  if (!options.includeMetadataChanges) throw Error('Metadata events required');
+  const watch = {ref, next, fail};
+  T.queueReads.push({path:ref.path, at:performance.now(), uid:T.auth.currentUser?.uid,
+    filtered:Boolean(ref.filters?.length)});
+  watches.add(watch);
+  queueMicrotask(() => deliver([watch]));
+  return () => watches.delete(watch);
+};
+export const onSnapshotsInSync = (_db, cb) => {
+  T.emitQueue = emitQueue;
+  barriers.add(cb);
+  queueMicrotask(() => { if (barriers.has(cb)) cb(); });
+  return () => barriers.delete(cb);
+};
