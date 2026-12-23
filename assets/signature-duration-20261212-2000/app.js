@@ -11457,7 +11457,8 @@ async function handleMonthlyInternsWorkbookSelected_(event) {
     const monthValue = window.InternWorkbookImporter.inferMonthYear(
       file.name,
       analysis.tables,
-      new Date()
+      new Date(),
+      { requireMonth: true }
     );
     monthlyInternsImportState = {
       phase: analysis.status === "ready" ? "preview" : "mapping",
@@ -11692,11 +11693,10 @@ function sanitizePublishedInternEntries_(entries) {
 async function publishMonthlyInterns_() {
   if (!currentUserIsAdmin || !firebaseApi || !db) return;
   const state = monthlyInternsImportState;
-  const monthValue = String(
-    document.getElementById("internPublicationMonth")?.value || state.monthValue || ""
-  );
+  const monthValue = document.getElementById("internPublicationMonth")?.value || "";
   const entries = sanitizePublishedInternEntries_(state.parsed && state.parsed.entries);
   if (!/^20\d{2}-(0[1-9]|1[0-2])$/.test(monthValue)) {
+    state.monthValue = "";
     state.error = "יש לבחור חודש פרסום תקין.";
     renderMonthlyInternsAdmin_();
     return;

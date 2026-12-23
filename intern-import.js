@@ -445,42 +445,83 @@
   }
 
   function getMonthValue_(year, month) {
-    const numericYear = Number(year);
-    const numericMonth = Number(month);
-    if (numericYear < 2000 || numericYear > 2100 || numericMonth < 1 || numericMonth > 12) {
-      return "";
-    }
-    return `${numericYear}-${String(numericMonth).padStart(2, "0")}`;
+    // Match the publication form and the 20xx month keys accepted by the app.
+    if (!Number.isInteger(year) || year < 2020 || year > 2099 ||
+        !Number.isInteger(month) || month < 1 || month > 12) return "";
+    return `${year}-${String(month).padStart(2, "0")}`;
   }
 
-  function inferMonthYear_(fileName, tables, fallbackDate) {
-    const text = [
-      cleanText_(fileName),
-      ...(Array.isArray(tables) ? tables : []).flatMap(table => [
-        cleanText_(table && table.name),
-        ...(Array.isArray(table && table.rows)
-          ? table.rows.slice(0, 12).flat().map(cleanText_)
-          : [])
-      ])
-    ].filter(Boolean).join(" ");
-    const yearMatch = text.match(/(?:^|[^0-9])(20\d{2})(?![0-9])/);
-    const normalized = normalizeText_(text);
-    const monthTokens = new Set(
-      normalized.split(/[^a-z\u0590-\u05ff]+/).filter(Boolean)
-    );
-    const monthEntry = [...HEBREW_MONTHS, ...ENGLISH_MONTHS]
-      .find(([monthName]) => monthTokens.has(normalizeText_(monthName)));
-    if (yearMatch && monthEntry) {
-      return getMonthValue_(yearMatch[1], monthEntry[1]);
+  function isRosterCell_(cell) {
+    if (PHONE_HEADER_RE.test(normalizeText_(cell))) return true;
+    // A full date can have eight digits, which the phone normalizer also accepts.
+    const digits = cleanText_(cell).replace(/\D/g, "");
+    return digits.length >= 9 && Boolean(normalizePhoneCandidate_(cell));
+  }
+
+  function publicationLabels_(fileName, tables) {
+    const labels = [fileName];
+    for (const table of Array.isArray(tables) ? tables : []) {
+      if (!table) continue;
+      labels.push(table.name);
+      if (!Array.isArray(table.rows)) continue;
+      for (const row of table.rows.slice(0, 12)) {
+        if (!Array.isArray(row)) continue;
+        // Stop before roster data. Names like יוני and מאי and personal dates
+        // are not publication labels, even in a sheet without column headings.
+        if (row.some(isRosterCell_)) break;
+        labels.push(...row);
+      }
     }
-    const numeric = text.match(/(?:^|[^0-9])(20\d{2})[\s_.\/-]+(0?[1-9]|1[0-2])(?![0-9])/) ||
-      text.match(/(?:^|[^0-9])(0?[1-9]|1[0-2])[\s_.\/-]+(20\d{2})(?![0-9])/);
-    if (numeric) {
-      const yearFirst = numeric[1].length === 4;
-      return getMonthValue_(yearFirst ? numeric[1] : numeric[2], yearFirst ? numeric[2] : numeric[1]);
+    return labels;
+  }
+
+  function inferMonthYear_(fileName, tables, fallbackDate, { requireMonth = false } = {}) {
+    const months = new Set();
+    const years = new Set();
+    let paired = false;
+    for (const label of publicationLabels_(fileName, tables)) {
+      const text = normalizeText_(label);
+      if (!text) continue;
+      const numbers = text.match(/\d+/g) || [];
+      const yearTokens = numbers.filter(token => token.length === 4);
+      for (const year of yearTokens) years.add(Number(year));
+      for (const word of text.split(/[^a-z\u0590-\u05ff]+/)) {
+        const month = HEBREW_MONTHS.get(word) || ENGLISH_MONTHS.get(word);
+        if (!month) continue;
+        months.add(month);
+        if (yearTokens.length) paired = true;
+        else if (numbers.some(token => token.length === 2)) return "";
+      }
+      // Parse each label separately. Never construct a date across sheets or
+      // cells. A trailing copy number in "אוגוסט1 2026" is not a numeric month.
+      for (const match of text.matchAll(/(?:^|\D)\d{4}[\s_./-]+(\d{1,2})(?!\d)/g)) {
+        months.add(Number(match[1]));
+        paired = true;
+      }
+      for (const match of text.matchAll(/(?:^|[^a-z\u0590-\u05ff\d])(\d{1,2})[\s_./-]+\d{4}(?!\d)/g)) {
+        months.add(Number(match[1]));
+        paired = true;
+      }
     }
+    if (months.size > 1 || years.size > 1) return "";
+    const [month] = months;
+    const [explicitYear] = years;
+    if (years.size) return paired ? getMonthValue_(explicitYear, month) : "";
+    if (!months.size && requireMonth) return "";
+
     const date = fallbackDate instanceof Date ? fallbackDate : new Date();
-    return getMonthValue_(date.getFullYear(), date.getMonth() + 1);
+    if (!Number.isFinite(date.getTime())) return "";
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Jerusalem", year: "numeric", month: "numeric"
+    }).formatToParts(date);
+    const year = Number(parts.find(part => part.type === "year").value);
+    const current = Number(parts.find(part => part.type === "month").value);
+    // Keep the legacy no-hint default for callers outside the publication form.
+    if (!months.size) return getMonthValue_(year, current);
+    // Only the previous, current and next roster months have an implied year.
+    if (current === 12 && month === 1) return getMonthValue_(year + 1, month);
+    if (current === 1 && month === 12) return getMonthValue_(year - 1, month);
+    return Math.abs(current - month) <= 1 ? getMonthValue_(year, month) : "";
   }
 
   const api = {
