@@ -194,6 +194,7 @@ let adminDataPartLoadPromises = new Map();
 let adminReasonResolve = null;
 let adminConfirmationResolve = null;
 let adminActiveFocus = null;
+let adminInternsRevision = 0;
 let adminMonthlyInternsActive = null;
 let adminMonthlyInternsPrevious = null;
 let monthlyInternsImportState = {
@@ -7812,6 +7813,7 @@ function resetAdminDataCache_() {
   adminReports = [];
   adminContactAddRequests = [];
   adminVerificationRequests = [];
+  ++adminInternsRevision;
   adminMonthlyInternsActive = null;
   adminMonthlyInternsPrevious = null;
   updateAdminPendingBadges_();
@@ -8078,6 +8080,7 @@ async function loadAdminActivityData_() {
 }
 
 async function loadAdminInternsData_() {
+  const revision = ++adminInternsRevision;
   const [activeSnapshot, previousSnapshot] = await Promise.all([
     firebaseApi.getDoc(
       firebaseApi.doc(
@@ -8100,6 +8103,7 @@ async function loadAdminInternsData_() {
       return null;
     })
   ]);
+  if (revision !== adminInternsRevision || !currentUserIsAdmin) return;
   adminMonthlyInternsActive = activeSnapshot && activeSnapshot.exists()
     ? activeSnapshot.data() || null
     : null;
@@ -11690,8 +11694,32 @@ function sanitizePublishedInternEntries_(entries) {
   return [...unique.values()];
 }
 
+// Manual edits may preserve version. Compare the actual roster in fixed field order.
+function internRosterIdentity_(data) {
+  if (!data) return null;
+  return JSON.stringify([data.monthKey, data.version, (data.entries || []).map(entry =>
+    [entry.id, entry.name, entry.phone, entry.department, entry.manuallyEdited === true]
+  )]);
+}
+
+function applyCommittedInterns_(active, previous) {
+  // Discard reads started before this commit. Leave the next normal reload enabled.
+  ++adminInternsRevision;
+  ++monthlyInternsLoadToken;
+  monthlyInternsLoadPromise = null;
+  adminMonthlyInternsActive = { ...active, publishedAt: new Date() };
+  adminMonthlyInternsPrevious = previous ? { ...previous, snapshotSavedAt: new Date() } : null;
+  monthlyInternsState = {
+    status: "ready",
+    descriptor: getMonthlyInternsDescriptorFromData_(active, getCurrentMonthlyInternsDescriptor_()),
+    version: active.version,
+    entries: active.entries.map(normalizeMonthlyInternEntry_)
+  };
+}
+
 async function publishMonthlyInterns_() {
   if (!currentUserIsAdmin || !firebaseApi || !db) return;
+  const actor = currentAdminEmail;
   const state = monthlyInternsImportState;
   const monthValue = document.getElementById("internPublicationMonth")?.value || "";
   const entries = sanitizePublishedInternEntries_(state.parsed && state.parsed.entries);
@@ -11717,7 +11745,8 @@ async function publishMonthlyInterns_() {
     confirmLabel: "החלפה ופרסום",
     tone: "primary"
   });
-  if (!confirmed) return;
+  if (!confirmed || !currentUserIsAdmin || currentAdminEmail !== actor ||
+      !firebaseApi || !db || state !== monthlyInternsImportState) return;
 
   monthlyInternsImportState = { ...state, phase: "publishing", monthValue };
   renderMonthlyInternsAdmin_();
@@ -11744,41 +11773,20 @@ async function publishMonthlyInterns_() {
     publishedAt: firebaseApi.serverTimestamp(),
     publishedBy: currentAdminEmail
   };
+  let previous;
   try {
-    await firebaseApi.runTransaction(db, async transaction => {
+    previous = await firebaseApi.runTransaction(db, async transaction => {
       const currentSnapshot = await transaction.get(activeRef);
-      if (currentSnapshot.exists()) {
-        transaction.set(previousRef, {
-          ...currentSnapshot.data(),
-          kind: "monthly_interns_previous",
-          snapshotSavedAt: firebaseApi.serverTimestamp(),
-          snapshotSavedBy: currentAdminEmail
-        });
-      }
+      const backup = currentSnapshot.exists() ? {
+        ...currentSnapshot.data(),
+        kind: "monthly_interns_previous",
+        snapshotSavedAt: firebaseApi.serverTimestamp(),
+        snapshotSavedBy: payload.publishedBy
+      } : null;
+      if (backup) transaction.set(previousRef, backup);
       transaction.set(activeRef, payload);
+      return backup;
     });
-    adminMonthlyInternsPrevious = adminMonthlyInternsActive;
-    adminMonthlyInternsActive = {
-      ...payload,
-      publishedAt: new Date(),
-      entries
-    };
-    monthlyInternsState = {
-      status: "ready",
-      descriptor: getMonthlyInternsDescriptorFromData_(adminMonthlyInternsActive, getCurrentMonthlyInternsDescriptor_()),
-      version,
-      entries
-    };
-    renderMonthlyInterns_();
-    logAdminAction("monthly_interns_publish", "", monthValue).catch(() => {});
-    monthlyInternsImportState = {
-      ...state,
-      phase: "success",
-      monthValue,
-      parsed: { ...state.parsed, entries }
-    };
-    renderMonthlyInternsAdmin_();
-    if (adminActiveTab === "system") renderAdminSystem_();
   } catch (error) {
     console.error("Monthly interns publication failed", error);
     monthlyInternsImportState = {
@@ -11788,26 +11796,46 @@ async function publishMonthlyInterns_() {
       error: "הפרסום נכשל. הרשימה הפעילה הקודמת לא השתנתה."
     };
     renderMonthlyInternsAdmin_();
+    return;
+  }
+  if (!currentUserIsAdmin || currentAdminEmail !== payload.publishedBy) return;
+  logAdminAction("monthly_interns_publish", "", monthValue).catch(() => {});
+  monthlyInternsImportState = {
+    ...state,
+    phase: "success",
+    monthValue,
+    parsed: { ...state.parsed, entries }
+  };
+  try {
+    applyCommittedInterns_(payload, previous);
+    renderMonthlyInternsAdmin_();
+    renderMonthlyInterns_();
+    if (adminActiveTab === "system") renderAdminSystem_();
+  } catch (error) {
+    console.error("Published interns view refresh failed", error);
+    setAdminStatus("הרשימה פורסמה. יש לרענן את התצוגה.", "warning");
   }
 }
 
 async function rollbackMonthlyInterns_() {
-  if (!currentUserIsAdmin || !adminMonthlyInternsPrevious) return;
-  const previousLabel = String(
-    adminMonthlyInternsPrevious.monthLabel ||
-    formatMonthlyInternMonthLabel_(adminMonthlyInternsPrevious.monthKey)
-  );
+  if (!currentUserIsAdmin || !firebaseApi || !db || !adminMonthlyInternsPrevious) return;
+  const actor = currentAdminEmail;
+  const expectedActive = internRosterIdentity_(adminMonthlyInternsActive);
+  const expectedPrevious = internRosterIdentity_(adminMonthlyInternsPrevious);
+  const previousLabel = formatMonthlyInternMonthLabel_(adminMonthlyInternsPrevious.monthKey);
   const confirmed = await requestAdminConfirmation_({
     title: "שחזור הרשימה הקודמת",
     message: `הרשימה הפעילה תוחלף ברשימת ${previousLabel}. הרשימה הנוכחית תישמר כרשימת החזרה הבאה.`,
     confirmLabel: "שחזור הרשימה",
     tone: "warning"
   });
-  if (!confirmed) return;
+  if (!confirmed || !currentUserIsAdmin || currentAdminEmail !== actor || !firebaseApi || !db) return;
   const activeRef = firebaseApi.doc(db, MONTHLY_INTERNS_COLLECTION_NAME, MONTHLY_INTERNS_ACTIVE_DOCUMENT_ID);
   const previousRef = firebaseApi.doc(db, MONTHLY_INTERNS_COLLECTION_NAME, MONTHLY_INTERNS_PREVIOUS_DOCUMENT_ID);
+  const version = `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+  let committed;
   try {
-    await firebaseApi.runTransaction(db, async transaction => {
+    committed = await firebaseApi.runTransaction(db, async transaction => {
       const [activeSnapshot, previousSnapshot] = await Promise.all([
         transaction.get(activeRef),
         transaction.get(previousRef)
@@ -11815,45 +11843,47 @@ async function rollbackMonthlyInterns_() {
       if (!previousSnapshot.exists()) throw new Error("NO_PREVIOUS_INTERNS_LIST");
       const current = activeSnapshot.exists() ? activeSnapshot.data() : null;
       const restored = previousSnapshot.data();
-      transaction.set(activeRef, {
+      if (internRosterIdentity_(restored) !== expectedPrevious ||
+          internRosterIdentity_(current) !== expectedActive) {
+        throw new Error("INTERNS_CHANGED");
+      }
+      const active = {
         ...restored,
         kind: "monthly_interns_active",
-        version: `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`,
+        version,
+        monthLabel: previousLabel,
         publishedAt: firebaseApi.serverTimestamp(),
-        publishedBy: currentAdminEmail,
+        publishedBy: actor,
         restoredFromPrevious: true
-      });
-      if (current) {
-        transaction.set(previousRef, {
-          ...current,
-          kind: "monthly_interns_previous",
-          snapshotSavedAt: firebaseApi.serverTimestamp(),
-          snapshotSavedBy: currentAdminEmail
-        });
-      }
+      };
+      const previous = current ? {
+        ...current,
+        kind: "monthly_interns_previous",
+        snapshotSavedAt: firebaseApi.serverTimestamp(),
+        snapshotSavedBy: actor
+      } : null;
+      transaction.set(activeRef, active);
+      if (previous) transaction.set(previousRef, previous);
+      return { active, previous };
     });
-    const current = adminMonthlyInternsActive;
-    adminMonthlyInternsActive = {
-      ...adminMonthlyInternsPrevious,
-      kind: "monthly_interns_active",
-      publishedAt: new Date(),
-      publishedBy: currentAdminEmail,
-      restoredFromPrevious: true
-    };
-    adminMonthlyInternsPrevious = current;
-    monthlyInternsState = {
-      status: "ready",
-      descriptor: getMonthlyInternsDescriptorFromData_(adminMonthlyInternsActive, getCurrentMonthlyInternsDescriptor_()),
-      version: String(adminMonthlyInternsActive.version || ""),
-      entries: (adminMonthlyInternsActive.entries || []).map(normalizeMonthlyInternEntry_)
-    };
+  } catch (error) {
+    console.error("Monthly interns rollback failed", error);
+    const changed = ["INTERNS_CHANGED", "NO_PREVIOUS_INTERNS_LIST"].includes(error.message);
+    setAdminStatus(changed
+      ? "השחזור נכשל כי הרשימות השתנו. יש לרענן ולבדוק אותן לפני אישור חדש."
+      : "השחזור נכשל. הרשימה הפעילה לא השתנתה.", "error");
+    return;
+  }
+  if (!currentUserIsAdmin || currentAdminEmail !== actor) return;
+  logAdminAction("monthly_interns_rollback", "", committed.active.monthKey).catch(() => {});
+  try {
+    applyCommittedInterns_(committed.active, committed.previous);
     renderMonthlyInterns_();
-    logAdminAction("monthly_interns_rollback", "", adminMonthlyInternsActive.monthKey || "").catch(() => {});
     renderAdminSystem_();
     setAdminStatus("הרשימה הקודמת שוחזרה בהצלחה.", "success");
   } catch (error) {
-    console.error("Monthly interns rollback failed", error);
-    setAdminStatus("השחזור נכשל. הרשימה הפעילה לא השתנתה.", "error");
+    console.error("Restored interns view refresh failed", error);
+    setAdminStatus("הרשימה שוחזרה. יש לרענן את התצוגה.", "warning");
   }
 }
 
