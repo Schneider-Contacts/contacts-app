@@ -403,6 +403,94 @@ service cloud.firestore {
         );
     }
 
+    // A replacement must save the entire old roster, not merely its version.
+    // The reverse check on previous prevents a standalone backup or a manual
+    // edit paired with a backup write.
+    function hasExactInternsBackup(before) {
+      let path = /databases/$(database)/documents/monthlyInterns/previous;
+      let saved = getAfter(path).data;
+      return saved.snapshotSavedAt == request.time
+        && saved.snapshotSavedBy == request.auth.token.email
+        && saved.kind == "monthly_interns_previous"
+        && saved.diff(before).affectedKeys().hasOnly([
+          "kind", "snapshotSavedAt", "snapshotSavedBy"
+        ])
+        && (!exists(path) || get(path).data != saved);
+    }
+
+    function activeInternsVersionChanged() {
+      let path = /databases/$(database)/documents/monthlyInterns/active;
+      return exists(path)
+        && getAfter(path).data.version != get(path).data.version;
+    }
+
+    function restoresPreviousInterns(next) {
+      let path = /databases/$(database)/documents/monthlyInterns/previous;
+      // The UI rebuilds monthLabel from monthKey for old, stale labels.
+      return exists(path)
+        && next.version != get(path).data.version
+        && next.diff(get(path).data).affectedKeys().hasOnly([
+          "kind", "version", "monthLabel", "publishedAt", "publishedBy",
+          "restoredFromPrevious", "snapshotSavedAt", "snapshotSavedBy"
+        ]);
+    }
+
+    function isNewInternsPublication(next) {
+      return next.recordCount > 0
+        && next.keys().hasOnly([
+          "kind", "schemaVersion", "version", "monthKey", "monthLabel",
+          "entries", "recordCount", "sourceFileName", "publishedAt", "publishedBy"
+        ]);
+    }
+
+    function validEditedIntern(prior, row) {
+      return row is map && prior is map
+        && row.id is string && row.id == prior.id
+        && row.name is string && row.name.size() > 0
+        && row.department is string
+        && row.phone is string && row.phone.size() > 0
+        && row.manuallyEdited == true
+        && row.manuallyEditedBy == request.auth.token.email
+        && row.manuallyEditedAt is string
+        && row.keys().hasOnly([
+          "id", "name", "department", "phone", "manuallyEdited",
+          "manuallyEditedBy", "manuallyEditedAt"
+        ]);
+    }
+
+    // Keep a same-version edit from becoming an unarchived replacement.
+    // Each operation edits one existing ID or removes a single row.
+    function isManualInternsUpdate(before, next) {
+      let removed = before.entries.removeAll(next.entries);
+      let added = next.entries.removeAll(before.entries);
+      return next.diff(before).affectedKeys().hasOnly([
+          "entries", "recordCount", "publishedBy", "publishedAt"
+        ])
+        && removed.size() == 1
+        && before.entries.removeAll(removed) == next.entries.removeAll(added)
+        && (
+          (next.recordCount == before.recordCount - 1 && added.size() == 0)
+          || (next.recordCount == before.recordCount && added.size() == 1
+            && validEditedIntern(removed[0], added[0]))
+        );
+    }
+
+    function validInternsTransition(docId, next) {
+      return docId == "previous"
+        ? activeInternsVersionChanged()
+        : next.publishedAt == request.time && (
+            resource == null
+              ? !exists(/databases/$(database)/documents/monthlyInterns/previous)
+                && isNewInternsPublication(next)
+              : next.version == resource.data.version
+                ? isManualInternsUpdate(resource.data, next)
+                : hasExactInternsBackup(resource.data)
+                  && (next.get("restoredFromPrevious", false) == true
+                    ? restoresPreviousInterns(next)
+                    : isNewInternsPublication(next))
+          );
+    }
+
     // Dedicated institutional phone catalog. No overlap with the broad directory rule.
     function institutionalPermissionIsPermanent(user) {
       return (!('accessReviewRequired' in user) || user.accessReviewRequired != true)
@@ -469,7 +557,8 @@ service cloud.firestore {
         || (docId == "active" && isAllowed());
       allow list: if isAdmin();
       allow create, update: if isAdmin()
-        && isValidMonthlyInternsDocument(docId);
+        && isValidMonthlyInternsDocument(docId)
+        && validInternsTransition(docId, request.resource.data);
       allow delete: if false;
     }
 

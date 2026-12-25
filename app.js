@@ -1967,13 +1967,16 @@ async function updateActiveMonthlyInterns_(transform) {
     const snapshot = await transaction.get(activeRef);
     if (!snapshot.exists()) throw new Error("NO_ACTIVE_INTERNS_LIST");
     const current = snapshot.data() || {};
-    const entries = (Array.isArray(current.entries) ? current.entries : [])
-      .map(normalizeMonthlyInternEntry_);
+    // Normalize for ID/phone matching only. Both transforms return the
+    // original object for each untouched row. Persist its full stored data.
+    const stored = Array.isArray(current.entries) ? current.entries : [];
+    const entries = stored.map(normalizeMonthlyInternEntry_);
+    const originals = new Map(entries.map((entry, index) => [entry, stored[index]]));
     updatedEntries = transform(entries);
     if (!Array.isArray(updatedEntries)) throw new Error("INVALID_INTERNS_UPDATE");
     updatedData = {
       ...current,
-      entries: updatedEntries,
+      entries: updatedEntries.map(entry => originals.get(entry) ?? entry),
       recordCount: updatedEntries.length,
       version: String(current.version || `${Date.now()}_manual`),
       publishedAt: firebaseApi.serverTimestamp(),
@@ -1984,8 +1987,7 @@ async function updateActiveMonthlyInterns_(transform) {
   adminMonthlyInternsActive = {
     ...(adminMonthlyInternsActive || {}),
     ...updatedData,
-    publishedAt: new Date(),
-    entries: updatedEntries
+    publishedAt: new Date()
   };
   monthlyInternsState = {
     ...monthlyInternsState,
