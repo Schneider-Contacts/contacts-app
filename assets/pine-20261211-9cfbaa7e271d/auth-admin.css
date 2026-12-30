@@ -669,3 +669,22 @@ body.authAdminSurface #adminFocusSheet .adminMoreRow :is(span,time),
 body.authAdminSurface #adminPanel .adminSystemQuietState small{color:#49594e;font-size:12px}
 
 body.authAdminSurface .adminSystemQuickFix{margin-block:12px;color:#49594e;font-size:13px;line-height:1.6}
+
+/* Login/usage entry points within the existing health card. */
+body.authAdminSurface #adminPanel .adminHealthActionRow {
+  width: 100%; grid-template-columns: 28px minmax(0, 1fr) 19px;
+  margin: 0; padding-inline: 0; text-align: start;
+  background: none; box-shadow: none; border: 0;
+  border-bottom: 1px solid var(--next-line, #edf2ef);
+  border-radius: 0; cursor: pointer;
+}
+body.authAdminSurface #adminPanel .adminHealthActionRow svg {
+  width: 19px; height: 19px; fill: none; stroke: currentColor;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+body.authAdminSurface #adminPanel .adminHealthActivityRow {
+  padding-inline: 38px 0; min-height: 48px;
+}
+body.authAdminSurface #adminPanel :is(.adminHealthActionRow,.adminHealthActivityRow):focus-visible {
+  outline: 2px solid #087a55; outline-offset: 2px;
+}
