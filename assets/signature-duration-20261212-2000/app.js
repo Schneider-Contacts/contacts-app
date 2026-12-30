@@ -10868,15 +10868,19 @@ function getPublishedInternCount_(data) {
   return Array.isArray(data && data.entries) ? data.entries.length : 0;
 }
 
-function renderAdminInternsSystemCard_() {
+function renderAdminOverviewListRow_(kind, title, detail) {
+  const actions = { interns: "openMonthlyInternsAdmin_()", pharmacology: "openPharmacologyAdmin_()" };
+  if (!Object.prototype.hasOwnProperty.call(actions, kind)) return "";
   return `
-    <section class="adminSystemSection adminInternsSystemCard">
-      <button type="button" class="adminSystemLinkRow" onclick="openMonthlyInternsAdmin_()">
-        <span><strong>רשימת סטאז׳רים</strong><small>העלאת Excel, בדיקה ופרסום רשימה חודשית</small></span>
-        <span aria-hidden="true">‹</span>
-      </button>
-    </section>
+    <button type="button" class="adminOverviewListRow" onclick="${actions[kind]}">
+      <span><strong>${escapeHtml(title)}</strong><small>${escapeHtml(detail)}</small></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
   `;
+}
+
+function renderAdminInternsSystemCard_() {
+  return renderAdminOverviewListRow_("interns", "רשימת סטאז׳רים", "העלאת Excel, בדיקה ופרסום רשימה חודשית");
 }
 
 function requestAppsScriptHealth_(timeoutMs = 8000) {
@@ -11325,8 +11329,10 @@ function renderAdminSystem_() {
 
       <section class="adminSystemGroup adminOverviewCard adminOverviewLists" aria-labelledby="adminListsTitle">
         <h3 id="adminListsTitle">לוחות ורשימות</h3>
-        ${renderAdminInternsSystemCard_()}
-        ${typeof renderAdminPharmacologyCard_ === "function" ? renderAdminPharmacologyCard_() : ""}
+        <div class="adminOverviewListRows">
+          ${renderAdminInternsSystemCard_()}
+          ${typeof openPharmacologyAdmin_ === "function" ? renderAdminOverviewListRow_("pharmacology", "כוננות פרמקולוגיה", "טעינה, בדיקה ופרסום לוח חודשי") : ""}
+        </div>
       </section>
 
       ${currentUserIsSuperAdmin ? `

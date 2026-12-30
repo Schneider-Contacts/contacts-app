@@ -816,3 +816,51 @@ body.authAdminSurface #adminPanel .adminSystemOverview .adminOverviewLists .admi
   content: ""; width: 6px; height: 6px; border-left: 2px solid #386846;
   border-bottom: 2px solid #386846; transform: rotate(45deg);
 }
+
+/* Both system lists use the same direct row component; no nested card shells. */
+body.authAdminSurface #adminPanel .adminSystemOverview .adminOverviewListRows {
+  display: grid; gap: 0; min-width: 0;
+}
+body.authAdminSurface #adminPanel .adminSystemOverview .adminOverviewListRows .adminOverviewListRow {
+  appearance: none; display: grid; grid-template-columns: minmax(0,1fr) 18px;
+  align-items: center; text-align: start; gap: 10px; min-height: 62px;
+  width: 100%; min-width: 0; padding: 10px 0; margin: 0;
+  border: 0; border-radius: 0; box-shadow: none; background: transparent;
+  color: var(--next-ink,#23382e);
+}
+body.authAdminSurface #adminPanel .adminSystemOverview .adminOverviewListRows .adminOverviewListRow + .adminOverviewListRow {
+  border-top: 1px solid var(--next-line,#d6ded2);
+}
+body.authAdminSurface #adminPanel .adminSystemOverview .adminOverviewListRow :is(strong,small) {display:block;overflow-wrap:anywhere}
+body.authAdminSurface #adminPanel .adminSystemOverview .adminOverviewListRow strong {font-size:14px;font-weight:700;line-height:1.35}
+body.authAdminSurface #adminPanel .adminSystemOverview .adminOverviewListRow small {margin-top:3px;font-size:12px;font-weight:500;line-height:1.4;color:var(--next-muted,#49594e)}
+body.authAdminSurface #adminPanel .adminSystemOverview .adminOverviewListRow svg {width:18px;height:18px;fill:none;stroke:#386846;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.authAdminSurface #adminPanel .adminSystemOverview .adminOverviewListRow:hover {background:#f1f4e9}
+/* Account control: same geometry as the other header action, with a clear menu affordance. */
+body.authAdminSurface #app .appHeaderTop #accountMenuBtn,
+body.authAdminSurface #app:has(> #directoryWelcome:not([hidden])) .appHeaderTop #accountMenuBtn {
+  display:inline-flex; align-items:center; justify-content:center; flex:none; gap:6px;
+  height:44px; min-height:44px; width:auto; min-width:44px; padding:0 10px;
+  border:1px solid var(--home-edge,#d6ded2); border-radius:12px; background:var(--home-cream,#fffef9);
+  color:var(--home-pine,#214737); margin:0; box-shadow:none; white-space:nowrap;
+}
+body.authAdminSurface #app .appHeaderTop #accountMenuBtn .accountMenuAvatarIcon {width:20px;height:20px;stroke-width:1.65;flex:none}
+body.authAdminSurface #app .appHeaderTop #accountMenuBtn .accountMenuButtonLabel {font-size:13px;font-weight:650;line-height:1.2}
+body.authAdminSurface #app .appHeaderTop #accountMenuBtn .accountMenuChevron {width:11px;height:11px;stroke-width:1.7;flex:none}
+body.authAdminSurface #app .appHeaderTop #accountMenuBtn[aria-expanded="true"],
+body.authAdminSurface #app:has(> #directoryWelcome:not([hidden])) .appHeaderTop #accountMenuBtn[aria-expanded="true"],
+body.authAdminSurface #app .appHeaderTop #accountMenuBtn:hover {background:#e5ede0;border-color:#b9c9b7}
+body.authAdminSurface #app .appHeaderTop #accountMenuBtn[aria-expanded="true"] .accountMenuChevron {transform:rotate(180deg)}
+body.authAdminSurface #app #accountMenu {border:1px solid #d6ded2;border-radius:16px;padding:8px;background:#fffef9;box-shadow:0 12px 30px #213b2b24;width:min(288px,calc(100vw - 56px))}
+body.authAdminSurface #app #accountMenu .accountMenuIdentity {background:#f1f4e9;border:0;border-radius:10px;margin:0 0 5px;padding:10px 12px}
+body.authAdminSurface #app #accountMenu .accountMenuLabel {font-size:11px;font-weight:650;color:#49594e}
+body.authAdminSurface #app #accountMenu #userInfo {font-size:14px;color:#23382e;font-weight:650;overflow-wrap:anywhere}
+body.authAdminSurface #app #accountMenu .directoryMenuItem {padding:10px 11px;min-height:46px;border-radius:10px;font-size:13.5px;font-weight:600;gap:10px;text-align:start}
+body.authAdminSurface #app #accountMenu .directoryMenuItem svg {width:19px;height:19px;flex:none;stroke-width:1.7}
+body.authAdminSurface #app #accountMenu .directoryMenuItem:hover {background:#f1f4e9}
+body.authAdminSurface #app #accountMenu .logoutBtn {border-top:1px solid #e2e8df;margin-top:3px;border-radius:0 0 10px 10px}
+@media(max-width:350px){
+  body.authAdminSurface #app .appHeaderTop #accountMenuBtn,
+  body.authAdminSurface #app:has(> #directoryWelcome:not([hidden])) .appHeaderTop #accountMenuBtn {gap:5px;padding-inline:8px}
+  body.authAdminSurface #app .appHeaderTop #accountMenuBtn .accountMenuChevron {display:none}
+}
