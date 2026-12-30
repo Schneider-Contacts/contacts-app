@@ -21,7 +21,7 @@ body{background:radial-gradient(ellipse 700px 380px at 100% 0,#dfeadc,transparen
 #app #directoryTitle{color:var(--book-ink);font-size:15px;margin:0;line-height:1.25}
 #app .appSubtitle{font-size:11px;color:var(--book-muted);line-height:1.25}
 #app .accountMenuHost{margin-inline-start:auto}
-#app .accountMenuBtn,.directorySheetClose,.adminModalClose{border-radius:50%;background:var(--book-soft);color:var(--book-ink);border:1px solid var(--book-line);box-shadow:none}
+.directorySheetClose,.adminModalClose{border-radius:50%;background:var(--book-soft);color:var(--book-ink);border:1px solid var(--book-line);box-shadow:none}
 #app .directoryWelcome{text-align:start;padding:32px 0 13px}
 #app .directoryWelcome[hidden]{display:none}
 #app:not(.internsViewActive):not(.pharmacologyViewActive) .directoryWelcome:not([hidden]){display:block}
@@ -173,7 +173,7 @@ body{background:var(--book-base)}
 #app .appHeader{padding-block:9px}
 #app .appSubtitle{display:none}
 #app #directoryTitle{font-size:17px}
-#app .accountMenuBtn{background:transparent;border-color:transparent;min-height:44px;min-width:44px}
+#app .accountMenuBtn{background:transparent;border:0;border-radius:0;box-shadow:none;min-height:44px;min-width:44px}
 #app .directoryWelcome{padding:21px 0 10px}
 #app .directoryWelcome h1{font-size:clamp(23px,6vw,29px);font-weight:730;letter-spacing:-.037em}
 #app .searchWrap input{min-height:54px;background:#f3f7f3;border-color:#b8cbbd;box-shadow:none;border-radius:15px;font-size:16px}
@@ -842,7 +842,7 @@ body.book-standalone :is(.emailUpdateBrand,.privacyHeader){background:#e1ede5}
 #app:has(> #directoryWelcome:not([hidden])) .appHeader{border-color:var(--home-rule)}
 #app:has(> #directoryWelcome:not([hidden])) :is(#directoryTitle,#directoryWelcomeTitle){color:var(--home-ink)}
 #app:has(> #directoryWelcome:not([hidden])) .appSubtitle{display:block;color:var(--home-muted);font-size:11px;line-height:1.16;margin-block-start:3px;white-space:normal;overflow:visible;text-overflow:clip;text-wrap:balance}
-#app:has(> #directoryWelcome:not([hidden])) #accountMenuBtn{background:var(--home-cream);color:var(--home-pine);border-color:var(--home-edge);min-width:44px;min-height:44px}
+#app #accountMenuBtn{color:#214737;min-width:44px;min-height:44px;background:transparent;border:0;border-radius:0;box-shadow:none}
 #app:has(> #directoryWelcome:not([hidden])) #suggestContactBtn{background:var(--home-moss);color:var(--home-pine);border-color:var(--home-edge)}
 #app:has(> #directoryWelcome:not([hidden])) #suggestContactBtn:hover{background:#D9E7D8}
 #app:has(> #directoryWelcome:not([hidden])) .appHeaderLogoBox .green-signature-flipper{width:100%;height:100%}

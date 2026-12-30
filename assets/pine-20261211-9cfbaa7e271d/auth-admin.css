@@ -837,8 +837,7 @@ body.authAdminSurface #adminPanel .adminSystemOverview .adminOverviewListRow sma
 body.authAdminSurface #adminPanel .adminSystemOverview .adminOverviewListRow svg {width:18px;height:18px;fill:none;stroke:#386846;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 body.authAdminSurface #adminPanel .adminSystemOverview .adminOverviewListRow:hover {background:#f1f4e9}
 /* Flat account navigation: no standalone capsule; preserve the 44px hit target. */
-body.authAdminSurface #app .appHeaderTop #accountMenuBtn,
-body.authAdminSurface #app:has(> #directoryWelcome:not([hidden])) .appHeaderTop #accountMenuBtn {
+body.authAdminSurface #app .appHeaderTop #accountMenuBtn {
   display:inline-flex; align-items:center; justify-content:center; flex:none; gap:6px;
   height:44px; min-height:44px; width:auto; min-width:44px; padding:0 6px;
   border:0; border-radius:0; background:transparent; appearance:none; -webkit-appearance:none;
@@ -848,7 +847,6 @@ body.authAdminSurface #app .appHeaderTop #accountMenuBtn .accountMenuAvatarIcon 
 body.authAdminSurface #app .appHeaderTop #accountMenuBtn .accountMenuButtonLabel {font-size:13px;font-weight:700;line-height:1.2}
 body.authAdminSurface #app .appHeaderTop #accountMenuBtn .accountMenuChevron {width:11px;height:11px;stroke-width:1.7;flex:none}
 body.authAdminSurface #app .appHeaderTop #accountMenuBtn[aria-expanded="true"],
-body.authAdminSurface #app:has(> #directoryWelcome:not([hidden])) .appHeaderTop #accountMenuBtn[aria-expanded="true"],
 body.authAdminSurface #app .appHeaderTop #accountMenuBtn:hover {background:transparent;border:0;color:#214737}
 body.authAdminSurface #app .appHeaderTop #accountMenuBtn[aria-expanded="true"] .accountMenuButtonLabel {text-decoration:underline;text-underline-offset:4px}
 body.authAdminSurface #app .appHeaderTop #accountMenuBtn[aria-expanded="true"] .accountMenuChevron {transform:rotate(180deg)}
@@ -861,7 +859,6 @@ body.authAdminSurface #app #accountMenu .directoryMenuItem svg {width:19px;heigh
 body.authAdminSurface #app #accountMenu .directoryMenuItem:hover {background:#f1f4e9}
 body.authAdminSurface #app #accountMenu .logoutBtn {border-top:1px solid #e2e8df;margin-top:3px;border-radius:0 0 10px 10px}
 @media(max-width:350px){
-  body.authAdminSurface #app .appHeaderTop #accountMenuBtn,
-  body.authAdminSurface #app:has(> #directoryWelcome:not([hidden])) .appHeaderTop #accountMenuBtn {gap:5px;padding-inline:5px}
+  body.authAdminSurface #app .appHeaderTop #accountMenuBtn {gap:5px;padding-inline:5px}
   body.authAdminSurface #app .appHeaderTop #accountMenuBtn .accountMenuChevron {display:none}
 }
