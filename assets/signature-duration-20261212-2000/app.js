@@ -652,7 +652,7 @@ async function loadDailyActiveUserCounts_(dateKeys) {
       };
     } catch (error) {
       console.error(`Daily active-user count failed for ${dateKey}`, error);
-      return { date: dateKey, activeUserCount: 0 };
+      return { date: dateKey, activeUserCount: 0, unavailable: true };
     }
   }));
 }
@@ -10250,6 +10250,7 @@ function renderAdminHomeMetrics_() {
 }
 
 async function openAdminUsageMetric_(kind) {
+  if (!currentUserIsAdmin) return;
   const focus = { type: "metric", kind: kind === "new" ? "new" : "today" };
   adminActiveFocus = focus;
   if (!adminLoadedSections.has("contacts")) {
@@ -10263,7 +10264,7 @@ async function openAdminUsageMetric_(kind) {
       }
       return;
     }
-    if (adminActiveFocus !== focus) return;
+    if (adminActiveFocus !== focus || !currentUserIsAdmin) return;
   }
   if (kind === "new") {
     const users = getAdminNewUsersThisMonth_()
@@ -10291,8 +10292,10 @@ async function openAdminUsageMetric_(kind) {
   openAdminFocusSheet_({
     eyebrow: "שימוש",
     title: "משתמשים היום",
-    subtitle: `${count} משתמשים ייחודיים`,
-    html: identifiedUsers.length
+    subtitle: !metric || metric.unavailable ? "נתוני השימוש אינם זמינים כרגע" : `${count} משתמשים ייחודיים`,
+    html: !metric || metric.unavailable
+      ? '<div class="adminFocusNotice">לא ניתן היה לטעון את מספר המשתמשים. נסו לרענן את נתוני העמוד.</div>'
+      : identifiedUsers.length
       ? `
           <div class="adminMetricList">${identifiedUsers.map(({ user }) => {
             const identity = getAdminActiveUserPresentation_(user);
@@ -11239,10 +11242,10 @@ function openAdminSystemHealth_() {
 
 function renderAdminSystem_() {
   const todayKey = getIsraelDateKey_();
-  const activeUsersByDate = new Map(
-    adminDailyActiveUsers.map(item => [item.date, item.activeUserCount])
-  );
-  const todayActiveUsers = activeUsersByDate.get(todayKey) || 0;
+  const todayMetric = adminDailyActiveUsers.find(item => item.date === todayKey);
+  const todayActiveUsers = todayMetric && !todayMetric.unavailable
+    ? Math.max(0, Number(todayMetric.activeUserCount) || 0)
+    : null;
   const directoryContacts = typeof contacts !== "undefined" && Array.isArray(contacts)
     ? contacts
     : [];
@@ -11266,14 +11269,18 @@ function renderAdminSystem_() {
   const failureSummary = typeof getAdminOperationalFailureSummary_ === "function" && currentUserIsSuperAdmin
     ? getAdminOperationalFailureSummary_()
     : { affectedUsers: 0, hasAuthPattern: false, hasSystemPattern: false };
-  const statusRow = (label, ok, detail, pending = false) => `
-    <div class="adminHealthRow ${pending ? "pending" : ok ? "healthy" : "failed"}">
+  const statusRow = (label, ok, detail, pending = false, action = "") => {
+    const rowClass = `adminHealthRow ${pending ? "pending" : ok ? "healthy" : "failed"}`;
+    const content = `
       <span class="adminHealthStatusIcon" aria-hidden="true">${pending ? "…" : ok ? "✓" : "!"}</span>
-      <div><strong>${escapeHtml(label)}</strong><small>${escapeHtml(detail)}</small></div>
-    </div>
-  `;
+      <span><strong>${escapeHtml(label)}</strong><small>${escapeHtml(detail)}</small></span>
+    `;
+    return action === "today"
+      ? `<button type="button" class="${rowClass} adminHealthActionRow" onclick="openAdminUsageMetric_('today')">${content}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>`
+      : `<div class="${rowClass}">${content}</div>`;
+  };
   const loginDetail = [
-    `${todayActiveUsers} משתמשים היום`,
+    todayActiveUsers === null ? "נתוני שימוש אינם זמינים" : `${todayActiveUsers} משתמשים היום`,
     currentUserIsSuperAdmin && adminOperationalFailureReadState_ === "ready" && failureSummary.affectedUsers
       ? `${failureSummary.affectedUsers} נתקלו בקושי` : "",
     latestRegistrationAt ? `הרשמה אחרונה ${formatAdminRelativeTime_(latestRegistrationAt)}` : ""
@@ -11302,7 +11309,11 @@ function renderAdminSystem_() {
           ${health ? `<time>${escapeHtml(formatAdminRelativeTime_(health.checkedAt))}</time>` : ""}
         </div>
         <div class="adminHealthRows">
-          ${statusRow("כניסה והרשמה", !failureSummary.hasAuthPattern, loginDetail, !currentUserIsSuperAdmin || adminOperationalFailureReadState_ !== "ready")}
+          ${statusRow("כניסה והרשמה", !failureSummary.hasAuthPattern, loginDetail, !currentUserIsSuperAdmin || adminOperationalFailureReadState_ !== "ready", "today")}
+          <button type="button" class="adminSystemLinkRow adminHealthActivityRow" onclick="openAdminActivityLog_()">
+            <span><strong>יומן פעילות</strong><small>הפעולות האחרונות</small></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
           ${statusRow("Firebase", health ? health.firebase.ok : true, health ? health.firebase.ok ? "מחובר" : "החיבור נכשל" : "נתוני הניהול נטענו")}
           ${statusRow("שרת ההרשמה / Apps Script", Boolean(scripts?.ok && frontend?.ok), scripts ? scripts.ok ? `Apps Script מגיב · ${scripts.latencyMs}ms${frontend?.ok ? " · אתר זמין" : " · קובצי האתר אינם זמינים"}` : "שרת ההרשמה אינו זמין" : "טרם נבדק", !scripts)}
           ${statusRow("ספר אנשי הקשר וחיפוש", Boolean(directory?.ok && search?.ok), directory && search ? `${directory.count.toLocaleString("he-IL")} אנשי קשר · ${search.ok ? "חיפוש תקין" : "בדיקת החיפוש נכשלה"}` : `${directoryContacts.length.toLocaleString("he-IL")} אנשי קשר נטענו`, !directory || !search)}
@@ -11317,16 +11328,11 @@ function renderAdminSystem_() {
           ${recentProblemsHtml}
         </section>` : ""}
 
-      <section class="adminSystemGroup" aria-labelledby="adminMaintenanceTitle">
-        <h3 id="adminMaintenanceTitle">ניהול ופעילות</h3>
-        ${renderAdminMoreManagersHtml_()}
-        <button type="button" class="adminSystemLinkRow" onclick="openAdminActivityLog_()">
-          <span><strong>יומן פעילות</strong><small>הפעולות האחרונות</small></span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-        </button>
-      </section>
-
-      <details class="adminUsageDisclosure"><summary>נתוני שימוש</summary>${renderAdminHomeMetrics_()}</details>
+      ${currentUserIsSuperAdmin ? `
+        <section class="adminSystemGroup" aria-labelledby="adminMaintenanceTitle">
+          <h3 id="adminMaintenanceTitle">ניהול</h3>
+          ${renderAdminMoreManagersHtml_()}
+        </section>` : ""}
 
       <button type="button" id="adminRefreshBtn" class="adminRefreshBtn adminMoreRefresh" onclick="refreshAdminPage()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 8.2A7 7 0 0 1 18.7 7M17.9 15.8A7 7 0 0 1 5.3 17"/></svg> רענון נתוני העמוד</button>
     </div>
@@ -11337,6 +11343,7 @@ function renderAdminSystem_() {
 }
 
 function openAdminActivityLog_() {
+  if (!currentUserIsAdmin) return;
   openAdminFocusSheet_({
     eyebrow: "מערכת",
     title: "יומן פעילות",
