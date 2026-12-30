@@ -836,20 +836,21 @@ body.authAdminSurface #adminPanel .adminSystemOverview .adminOverviewListRow str
 body.authAdminSurface #adminPanel .adminSystemOverview .adminOverviewListRow small {margin-top:3px;font-size:12px;font-weight:500;line-height:1.4;color:var(--next-muted,#49594e)}
 body.authAdminSurface #adminPanel .adminSystemOverview .adminOverviewListRow svg {width:18px;height:18px;fill:none;stroke:#386846;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 body.authAdminSurface #adminPanel .adminSystemOverview .adminOverviewListRow:hover {background:#f1f4e9}
-/* Account control: same geometry as the other header action, with a clear menu affordance. */
+/* Flat account navigation: no standalone capsule; preserve the 44px hit target. */
 body.authAdminSurface #app .appHeaderTop #accountMenuBtn,
 body.authAdminSurface #app:has(> #directoryWelcome:not([hidden])) .appHeaderTop #accountMenuBtn {
   display:inline-flex; align-items:center; justify-content:center; flex:none; gap:6px;
-  height:44px; min-height:44px; width:auto; min-width:44px; padding:0 10px;
-  border:1px solid var(--home-edge,#d6ded2); border-radius:12px; background:var(--home-cream,#fffef9);
+  height:44px; min-height:44px; width:auto; min-width:44px; padding:0 6px;
+  border:0; border-radius:0; background:transparent; appearance:none; -webkit-appearance:none;
   color:var(--home-pine,#214737); margin:0; box-shadow:none; white-space:nowrap;
 }
-body.authAdminSurface #app .appHeaderTop #accountMenuBtn .accountMenuAvatarIcon {width:20px;height:20px;stroke-width:1.65;flex:none}
-body.authAdminSurface #app .appHeaderTop #accountMenuBtn .accountMenuButtonLabel {font-size:13px;font-weight:650;line-height:1.2}
+body.authAdminSurface #app .appHeaderTop #accountMenuBtn .accountMenuAvatarIcon {width:20px;height:20px;stroke-width:1.8;flex:none}
+body.authAdminSurface #app .appHeaderTop #accountMenuBtn .accountMenuButtonLabel {font-size:13px;font-weight:700;line-height:1.2}
 body.authAdminSurface #app .appHeaderTop #accountMenuBtn .accountMenuChevron {width:11px;height:11px;stroke-width:1.7;flex:none}
 body.authAdminSurface #app .appHeaderTop #accountMenuBtn[aria-expanded="true"],
 body.authAdminSurface #app:has(> #directoryWelcome:not([hidden])) .appHeaderTop #accountMenuBtn[aria-expanded="true"],
-body.authAdminSurface #app .appHeaderTop #accountMenuBtn:hover {background:#e5ede0;border-color:#b9c9b7}
+body.authAdminSurface #app .appHeaderTop #accountMenuBtn:hover {background:transparent;border:0;color:#214737}
+body.authAdminSurface #app .appHeaderTop #accountMenuBtn[aria-expanded="true"] .accountMenuButtonLabel {text-decoration:underline;text-underline-offset:4px}
 body.authAdminSurface #app .appHeaderTop #accountMenuBtn[aria-expanded="true"] .accountMenuChevron {transform:rotate(180deg)}
 body.authAdminSurface #app #accountMenu {border:1px solid #d6ded2;border-radius:16px;padding:8px;background:#fffef9;box-shadow:0 12px 30px #213b2b24;width:min(288px,calc(100vw - 56px))}
 body.authAdminSurface #app #accountMenu .accountMenuIdentity {background:#f1f4e9;border:0;border-radius:10px;margin:0 0 5px;padding:10px 12px}
@@ -861,6 +862,6 @@ body.authAdminSurface #app #accountMenu .directoryMenuItem:hover {background:#f1
 body.authAdminSurface #app #accountMenu .logoutBtn {border-top:1px solid #e2e8df;margin-top:3px;border-radius:0 0 10px 10px}
 @media(max-width:350px){
   body.authAdminSurface #app .appHeaderTop #accountMenuBtn,
-  body.authAdminSurface #app:has(> #directoryWelcome:not([hidden])) .appHeaderTop #accountMenuBtn {gap:5px;padding-inline:8px}
+  body.authAdminSurface #app:has(> #directoryWelcome:not([hidden])) .appHeaderTop #accountMenuBtn {gap:5px;padding-inline:5px}
   body.authAdminSurface #app .appHeaderTop #accountMenuBtn .accountMenuChevron {display:none}
 }
