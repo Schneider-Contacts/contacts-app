@@ -672,7 +672,7 @@ body.authAdminSurface .adminSystemQuickFix{margin-block:12px;color:#49594e;font-
 
 /* Login/usage entry points within the existing health card. */
 body.authAdminSurface #adminPanel .adminHealthActionRow {
-  width: 100%; grid-template-columns: 28px minmax(0, 1fr) 19px;
+  display: grid; width: 100%; grid-template-columns: 28px minmax(0, 1fr) 19px;
   margin: 0; padding-inline: 0; text-align: start;
   background: none; box-shadow: none; border: 0;
   border-bottom: 1px solid var(--next-line, #edf2ef);
