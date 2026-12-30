@@ -11295,41 +11295,42 @@ function renderAdminSystem_() {
       : '<div class="adminSystemQuietState"><span aria-hidden="true">✓</span><div><strong>לא זוהו תקלות מערכתיות</strong><small>טעויות הקלדה בודדות אינן מסמנות תקלה מערכתית.</small></div></div>';
   document.getElementById("adminSummary").textContent = "";
   document.getElementById("adminList").innerHTML = `
-    <div class="adminMorePage">
-      <section class="adminSystemGroup" aria-labelledby="adminListsTitle">
-        <h3 id="adminListsTitle">לוחות ורשימות</h3>
-        ${renderAdminInternsSystemCard_()}
-        ${typeof renderAdminPharmacologyCard_ === "function" ? renderAdminPharmacologyCard_() : ""}
-      </section>
-
-
-      <section class="adminHealthCard" aria-labelledby="adminHealthTitle">
-        <div class="adminSystemSectionHeader">
-          <div><h3 id="adminHealthTitle">מצב האפליקציה</h3></div>
+    <div class="adminMorePage adminSystemOverview">
+      <section class="adminHealthCard adminOverviewCard" aria-labelledby="adminHealthTitle">
+        <div class="adminSystemSectionHeader adminOverviewHeading">
+          <h3 id="adminHealthTitle">מצב האפליקציה</h3>
           ${health ? `<time>${escapeHtml(formatAdminRelativeTime_(health.checkedAt))}</time>` : ""}
         </div>
-        <div class="adminHealthRows">
+        <div class="adminOverviewUsage">
           ${statusRow("כניסה והרשמה", !failureSummary.hasAuthPattern, loginDetail, !currentUserIsSuperAdmin || adminOperationalFailureReadState_ !== "ready", "today")}
           <button type="button" class="adminSystemLinkRow adminHealthActivityRow" onclick="openAdminActivityLog_()">
+            <span class="adminOverviewRowIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4h12v16H6zM9 8h6M9 12h6M9 16h4"/></svg></span>
             <span><strong>יומן פעילות</strong><small>הפעולות האחרונות</small></span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            <svg class="adminOverviewChevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
           </button>
+        </div>
+        <div class="adminOverviewSubheading"><h4>חיבורים</h4><button type="button" id="adminHealthRefreshBtn" class="adminActionBtn secondary adminHealthRefreshBtn" onclick="refreshAdminHealth_(true)">בדיקת חיבורים</button></div>
+        <div class="adminHealthRows adminOverviewConnections">
           ${statusRow("Firebase", health ? health.firebase.ok : true, health ? health.firebase.ok ? "מחובר" : "החיבור נכשל" : "נתוני הניהול נטענו")}
           ${statusRow("שרת ההרשמה / Apps Script", Boolean(scripts?.ok && frontend?.ok), scripts ? scripts.ok ? `Apps Script מגיב · ${scripts.latencyMs}ms${frontend?.ok ? " · אתר זמין" : " · קובצי האתר אינם זמינים"}` : "שרת ההרשמה אינו זמין" : "טרם נבדק", !scripts)}
           ${statusRow("ספר אנשי הקשר וחיפוש", Boolean(directory?.ok && search?.ok), directory && search ? `${directory.count.toLocaleString("he-IL")} אנשי קשר · ${search.ok ? "חיפוש תקין" : "בדיקת החיפוש נכשלה"}` : `${directoryContacts.length.toLocaleString("he-IL")} אנשי קשר נטענו`, !directory || !search)}
         </div>
         ${currentHealthIssue?.actionLabel ? `<div class="adminSystemQuickFix"><p>${escapeHtml(currentHealthIssue.summary)}</p><button type="button" class="adminActionBtn secondary" onclick="runAdminHomeQuickFix_()">${escapeHtml(currentHealthIssue.actionLabel)}</button>${currentHealthIssue.kind === "apps_script" && currentUserIsSuperAdmin ? '<p>אחרי אישור Google חזרו לכאן ולחצו בדוק חיבורים עכשיו.</p>' : ""}</div>` : ""}
-        <button type="button" id="adminHealthRefreshBtn" class="adminActionBtn secondary adminHealthRefreshBtn" onclick="refreshAdminHealth_(true)">בדוק חיבורים עכשיו</button>
+        ${currentUserIsSuperAdmin ? `
+          <section class="adminOverviewProblems" aria-labelledby="adminProblemsTitle">
+            <h4 id="adminProblemsTitle">תקלות ב־24 השעות האחרונות</h4>
+            ${recentProblemsHtml}
+          </section>` : ""}
+      </section>
+
+      <section class="adminSystemGroup adminOverviewCard adminOverviewLists" aria-labelledby="adminListsTitle">
+        <h3 id="adminListsTitle">לוחות ורשימות</h3>
+        ${renderAdminInternsSystemCard_()}
+        ${typeof renderAdminPharmacologyCard_ === "function" ? renderAdminPharmacologyCard_() : ""}
       </section>
 
       ${currentUserIsSuperAdmin ? `
-        <section class="adminSystemSection" aria-labelledby="adminProblemsTitle">
-          <div class="adminSystemSectionHeader"><h3 id="adminProblemsTitle">תקלות ב־24 השעות האחרונות</h3></div>
-          ${recentProblemsHtml}
-        </section>` : ""}
-
-      ${currentUserIsSuperAdmin ? `
-        <section class="adminSystemGroup" aria-labelledby="adminMaintenanceTitle">
+        <section class="adminSystemGroup adminOverviewCard adminOverviewManagement" aria-labelledby="adminMaintenanceTitle">
           <h3 id="adminMaintenanceTitle">ניהול</h3>
           ${renderAdminMoreManagersHtml_()}
         </section>` : ""}
