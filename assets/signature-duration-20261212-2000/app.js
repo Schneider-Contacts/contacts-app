@@ -2306,7 +2306,11 @@ async function loadCurrentMonthInterns_(options = {}) {
     } catch (error) {
       if (loadToken !== monthlyInternsLoadToken) return monthlyInternsState;
       console.warn("Monthly interns list could not be loaded", error);
-      const canShowCached = previousState.status === "ready" && error?.code !== "permission-denied" && error?.code !== "unauthenticated";
+      // A cached December list cannot establish whether January was published.
+      const canShowCached = previousState.status === "ready" &&
+        (previousState.descriptor?.key === `${descriptor.year}-${descriptor.month}` ||
+          previousState.descriptor?.key === monthlyInternsSelectedMonth) &&
+        error?.code !== "permission-denied" && error?.code !== "unauthenticated";
       monthlyInternsState = canShowCached
         ? { ...previousState, rosterIdentity: null, stale: true }
         : { status: "unavailable", descriptor, entries: [] };
@@ -2330,6 +2334,7 @@ function resetMonthlyInternsState_() {
   monthlyInternsMonthPickerOpen = false;
   monthlyInternEditContext = null;
   internsReturnRefreshAt = 0;
+  internsReturnRefreshPromise = null;
   monthlyInternsLoadToken += 1;
   monthlyInternsLoadPromise = null;
   monthlyInternsState = {
@@ -5241,17 +5246,42 @@ async function refreshVerificationSessionAfterReturn_() {
 }
 
 function initVerificationReturnMonitor_() {
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") {
-      refreshVerificationSessionAfterReturn_();
-      refreshMonthlyInternsOnReturn_().catch(() => {});
+  // Recalculate every Israeli midnight (including DST). Only a change of
+  // month warrants a roster read. Suspended tabs catch up on return.
+  let observedMonth = getIsraelDateKey_().slice(0, 7);
+  let midnightTimer;
+  const checkMonth = (reason) => {
+    clearTimeout(midnightTimer);
+    if (document.visibilityState === "hidden") return;
+    const now = new Date();
+    const month = getIsraelDateKey_(now).slice(0, 7);
+    const monthChanged = month !== observedMonth;
+    observedMonth = month;
+    // Older Intl implementations may not support longOffset. In that case
+    // recheck locally at the next whole UTC hour, without polling Firestore.
+    let nextCheck;
+    try {
+      nextCheck = getEndOfIsraelDayDate_(now).getTime() + 1;
+    } catch { /* use the hourly fallback below */ }
+    if (!Number.isFinite(nextCheck) || nextCheck <= now.getTime()) {
+      nextCheck = now.getTime() + 3600000 - now.getTime() % 3600000;
     }
+    midnightTimer = setTimeout(() => checkMonth("timer"), Math.max(1, nextCheck - Date.now()));
+    if (monthChanged || reason === "return" || reason === "online") {
+      refreshMonthlyInternsOnReturn_({ monthChanged, online: reason === "online" }).catch(() => {});
+    }
+  };
+  checkMonth("init");
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refreshVerificationSessionAfterReturn_();
+    checkMonth("return");
   });
+  window.addEventListener("pagehide", () => clearTimeout(midnightTimer));
   window.addEventListener("pageshow", () => {
     refreshVerificationSessionAfterReturn_();
-    refreshMonthlyInternsOnReturn_().catch(() => {});
+    checkMonth("return");
   });
-  window.addEventListener("online", () => refreshMonthlyInternsOnReturn_().catch(() => {}));
+  window.addEventListener("online", () => checkMonth("online"));
 }
 
 async function resendVerificationFromPanel() {
@@ -11852,7 +11882,7 @@ function reloadMonthlyInternsApp_() {
   window.location.replace(url.toString());
 }
 
-async function refreshMonthlyInternsOnReturn_() {
+async function refreshMonthlyInternsOnReturn_({ monthChanged = false, online = false } = {}) {
   if (!firebaseApi || !db || (!currentUserHasAppAccess && !currentUserIsAdmin) ||
       document.visibilityState === "hidden") return;
   const viewOpen = document.getElementById("app")?.classList.contains("internsViewActive");
@@ -11860,14 +11890,29 @@ async function refreshMonthlyInternsOnReturn_() {
     document.getElementById("adminFocusSheet")?.classList.contains("visible"));
   const adminOpen = currentUserIsAdmin &&
     (document.getElementById("monthlyInternsAdminModal")?.classList.contains("visible") || adminActiveTab === "system");
+  if (monthChanged) {
+    monthlyInternsSelectedMonth = null;
+    monthlyInternsMonthPickerOpen = false;
+    // The old request must not suppress the first read of a new month.
+    // loadCurrentMonthInterns_ already rejects superseded responses by token.
+    internsReturnRefreshPromise = null;
+    internsReturnRefreshAt = 0;
+    if (!viewOpen && !editorOpen && !adminOpen) renderMonthlyInterns_();
+  }
   if (!viewOpen && !editorOpen && !adminOpen) return;
   if (internsReturnRefreshPromise) return internsReturnRefreshPromise;
-  if (Date.now() - internsReturnRefreshAt < 2500) return;
+  const retry = online && (monthlyInternsState.stale || monthlyInternsState.status === "unavailable");
+  if (!retry && Date.now() - internsReturnRefreshAt < 2500) return;
   internsReturnRefreshAt = Date.now();
   const request = (async () => {
     const tasks = [loadCurrentMonthInterns_({ force: true })];
     if (adminOpen || editorOpen) tasks.push(loadAdminInternsData_());
     await Promise.all(tasks);
+    if (internsReturnRefreshPromise !== request) return;
+    if (currentUserIsAdmin && adminOpen && monthlyInternsImportState.phase === "idle" &&
+        document.getElementById("monthlyInternsAdminModal")?.classList.contains("visible")) {
+      renderMonthlyInternsAdmin_();
+    }
     if (currentUserIsAdmin && adminOpen && adminActiveTab === "system") renderAdminSystem_();
     if (currentUserIsAdmin && editorOpen && monthlyInternEditContext &&
         monthlyInternsState.rosterIdentity !== monthlyInternEditContext.identity) {
