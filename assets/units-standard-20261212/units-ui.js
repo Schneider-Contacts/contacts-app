@@ -11,7 +11,7 @@
   const heading = document.getElementById('unitDirectoryTitle');
   let opened = false, request = 0, context = null;
   let state = { phase: 'idle', units: [] };
-  let editing = null, editSerial = 0, notice = '', renderedMayEdit = false; 
+  let editing = null, adding = null, editSerial = 0, notice = '', renderedMayEdit = false; 
   const historyKey = 'contactsInstitutionalUnits';
   const token = 'units-' + Date.now() + '-' + Math.random();
   const text = (tag, value, cls) => { const element=document.createElement(tag);element.textContent=value;if(cls)element.className=cls;return element; };
@@ -25,7 +25,7 @@
       ['', 'active', 'permanent'].includes(String(permission.accessLevel || '')));
   }
   function clearCatalog() {
-    editing=null;editSerial++;notice='';search.disabled=false;document.getElementById('unitDirectoryClear').disabled=false;
+    editing=null;adding=null;editSerial++;notice='';search.disabled=false;document.getElementById('unitDirectoryClear').disabled=false;
     state={phase:'idle',units:[]};content.replaceChildren();status.replaceChildren();search.value='';
     document.getElementById('unitDirectoryClear').hidden=true;
   }
@@ -101,7 +101,84 @@
       return {catalog:next};
     });
   }
+  function parseNewDepartments(raw) {
+    const lines=String(raw||'').split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+    if(!lines.length||lines.length>25)throw unitEditError('unit-add-format');
+    return lines.map(line=>{
+      const columns=line.split('|');
+      if(columns.length!==2)throw unitEditError('unit-add-format');
+      return {name:normaliseEditedName(columns[0]),number:normaliseEditedNumber(columns[1])};
+    });
+  }
+  function prepareDepartmentAddition(current, rows, version, ids) {
+    parseCatalog(current);
+    if(current.units.length+rows.length>250||ids.length!==rows.length)throw unitEditError('unit-add-limit');
+    const names=new Set(current.units.filter(unit=>unit.kind==='department').map(unit=>normal(unit.name)));
+    const phoneNumbers=new Set(current.units.flatMap(unit=>(unit.phones||[]).map(phone=>String(phone.number))));
+    const unitIds=new Set(current.units.map(unit=>String(unit.id)));
+    const added=rows.map((row,index)=>{
+      const name=normaliseEditedName(row.name),number=normaliseEditedNumber(row.number),id=ids[index];
+      if(names.has(normal(name))||phoneNumbers.has(number)||unitIds.has(id))throw unitEditError('unit-add-duplicate');
+      names.add(normal(name));phoneNumbers.add(number);unitIds.add(id);
+      return {id,name,kind:'department',hospital:'שניידר',phones:[{number,label:''}]};
+    });
+    const next={...current,version,units:[...added,...current.units]};
+    parseCatalog(next);
+    return next;
+  }
+  async function persistNewDepartments(add, rows) {
+    if(!mayEditCatalog()||!firebaseApi||!db||auth.currentUser.uid!==add.uid)throw unitEditError('unit-admin-required');
+    const reference=firebaseApi.doc(db,...catalogPath);
+    const version='unit-add-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
+    const ids=rows.map((row,index)=>version+'-'+index);
+    return firebaseApi.runTransaction(db,async transaction=>{
+      if(!mayEditCatalog()||auth.currentUser.uid!==add.uid)throw unitEditError('unit-admin-required');
+      const snapshot=await transaction.get(reference);
+      if(!snapshot.exists())throw unitEditError('unit-conflict');
+      const current=snapshot.data();
+      if(current.version!==add.version)throw unitEditError('unit-conflict');
+      const next=prepareDepartmentAddition(current,rows,version,ids);
+      transaction.set(reference,next);
+      return next;
+    });
+  }
   // End catalog transaction boundary.
+  function cancelAdd() {
+    if(!adding||adding.saving)return;
+    adding=null;editSerial++;render();content.querySelector('#unitAddOpen')?.focus({preventScroll:true});
+  }
+  function openAdd() {
+    if(!mayEditCatalog()||editing||adding||!state.catalog||typeof state.catalog.version!=='string')return;
+    notice='';search.value='';document.getElementById('unitDirectoryClear').hidden=true;
+    adding={uid:auth.currentUser.uid,version:state.catalog.version,serial:++editSerial,saving:false};
+    render();content.querySelector('#unitAddRows')?.focus({preventScroll:true});
+  }
+  function makeAddEditor() {
+    const add=adding,form=document.createElement('form');form.id='unitAddEditor';form.className='unitNumberEditor';form.setAttribute('aria-labelledby','unitAddTitle');
+    const title=text('h5','הוספת מחלקות בתחילת הרשימה');title.id='unitAddTitle';form.append(title);
+    const help=text('p','הזינו שם ומספר טלפון מלא בכל שורה, מופרדים בסימן |. המספרים הקיימים יישארו ללא שינוי.','unitEditHelp');help.id='unitAddHelp';form.append(help);
+    const label=text('label','מחלקות חדשות');label.htmlFor='unitAddRows';form.append(label);
+    const rows=document.createElement('textarea');rows.id=label.htmlFor;rows.className='unitEditInput';rows.rows=6;rows.maxLength=5000;rows.dir='auto';rows.setAttribute('aria-describedby','unitAddHelp unitAddMessage');rows.placeholder='שם מחלקה | מספר מלא';form.append(rows);
+    const message=text('p','','unitEditStatus');message.id='unitAddMessage';message.setAttribute('role','status');message.setAttribute('aria-live','polite');message.tabIndex=-1;form.append(message);
+    const actions=document.createElement('div');actions.className='unitEditActions';const save=text('button','הוספה ושמירה','unitEditSave');save.type='submit';const cancel=text('button','ביטול','unitEditCancel');cancel.type='button';cancel.onclick=cancelAdd;actions.append(save,cancel);form.append(actions);
+    const errors={'unit-add-format':'יש להזין בכל שורה שם ומספר מלא, מופרדים בסימן | (עד 25 שורות).','unit-name-invalid':'יש להזין שם תקין לכל מחלקה.','unit-number-invalid':'יש להזין מספר טלפון מלא כולל קידומת.','unit-add-duplicate':'אחד השמות או המספרים כבר מופיע ברשימה או מופיע פעמיים. לא נוספו מחלקות.','unit-add-limit':'הרשימה חורגת ממספר היחידות המותר.','unit-conflict':'הרשימה השתנתה. בטלו את העריכה וטעינו מחדש לפני השמירה.','permission-denied':'אין הרשאה לשמור. המחלקות לא נוספו.','unit-admin-required':'אין הרשאה לשמור. המחלקות לא נוספו.'};
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();if(adding!==add||add.saving||!mayEditCatalog())return;
+      let parsed;
+      try{parsed=parseNewDepartments(rows.value);prepareDepartmentAddition(state.catalog,parsed,'preview',parsed.map((row,index)=>'preview-'+index))}
+      catch(error){message.textContent=errors[error.code]||'לא ניתן להוסיף את המחלקות. בדקו את הנתונים.';rows.focus();return}
+      add.saving=true;for(const element of [rows,save,cancel])element.disabled=true;form.setAttribute('aria-busy','true');save.textContent='שומרים…';
+      try{
+        const catalog=await persistNewDepartments(add,parsed);
+        if(!opened||adding!==add||add.serial!==editSerial||!mayEditCatalog())return;
+        state={phase:'ready',catalog,units:parseCatalog(catalog)};notice=parsed.length+' מחלקות נוספו בראש הרשימה.';adding=null;editSerial++;render();content.querySelector('#unitAddOpen')?.focus({preventScroll:true});
+      }catch(error){
+        if(!opened||adding!==add||add.serial!==editSerial)return;
+        add.saving=false;form.removeAttribute('aria-busy');for(const element of [rows,save,cancel])element.disabled=false;save.textContent='הוספה ושמירה';message.textContent=errors[error.code]||'לא התקבל אישור לשמירה. אפשר לבטל או לנסות שוב.';message.focus({preventScroll:true});
+      }
+    });
+    return form;
+  }
   function focusEditButton(id) {
     const button=[...content.querySelectorAll('.unitEditButton')].find(element=>element.dataset.unitId===id);
     const target=button||search;target.focus({preventScroll:true});target.scrollIntoView({block:'nearest',behavior:'auto'});
@@ -111,7 +188,7 @@
     const id=editing.unitId;editing=null;editSerial++;render();focusEditButton(id);
   }
   function openEdit(unitId) {
-    if(!mayEditCatalog()||editing||!state.catalog)return;
+    if(!mayEditCatalog()||editing||adding||!state.catalog)return;
     const unit=state.catalog.units.find(value=>value.id===unitId);
     if(!unit||!Array.isArray(unit.phones)||typeof state.catalog.version!=='string')return;
     notice='';editing={unitId,version:state.catalog.version,identity:unitEditIdentity(unit),
@@ -164,7 +241,7 @@
   }
 
   function render() {
-    renderedMayEdit=mayEditCatalog();content.replaceChildren();status.replaceChildren();search.disabled=Boolean(editing);document.getElementById('unitDirectoryClear').disabled=Boolean(editing);
+    renderedMayEdit=mayEditCatalog();content.replaceChildren();status.replaceChildren();search.disabled=Boolean(editing||adding);document.getElementById('unitDirectoryClear').disabled=Boolean(editing||adding);
     if(state.phase==='loading'){status.append(text('p','טוענים את מספרי היחידות…'));status.setAttribute('aria-busy','true');return}
     status.setAttribute('aria-busy','false');
     if(state.phase==='denied'){status.append(text('h3','מספרי היחידות זמינים לאחר אישור גישה קבועה'));return}
@@ -177,13 +254,17 @@
     const units=state.units.filter(unit=>matchesUnitQuery(unit,search.value));
     if(!units.length)status.append(text('p','לא נמצאו יחידות לחיפוש הזה','unitResultCount'));else if(search.value.trim())status.append(text('p',`${units.length} תוצאות`,'srOnly'));
     if(notice){const note=text('p',notice,'unitEditNotice');note.setAttribute('role','status');status.append(note)}
+    if(mayEditCatalog()&&!editing&&!search.value.trim()){
+      if(adding)content.append(makeAddEditor());
+      else{const addButton=text('button','הוספת מחלקות','unitRetry');addButton.id='unitAddOpen';addButton.type='button';addButton.onclick=openAdd;content.append(addButton)}
+    }
     if(!units.length){status.append(text('p','נסו שם יחידה אחר או נקו את החיפוש.'));return}
     for(const [kind,label] of [['department','מחלקות'],['clinic_institute','מרפאות ומכונים']]){
       const group=units.filter(unit=>unit.kind===kind);if(!group.length)continue;
       const section=document.createElement('section');section.className='unitGroup';section.append(text('h3',label));
       for(const unit of group){const row=document.createElement('article');row.className='unitPhoneRow searchContactRow';row.dataset.unitId=unit.id;
         const identity=document.createElement('div');identity.className='unitIdentity contactRowContent';
-        if(mayEditCatalog()){const top=document.createElement('div');top.className='unitIdentityTop';top.append(text('h4',unit.name,'contactName'));const editButton=text('button','','unitEditButton adminPencil');editButton.innerHTML=adminPencilIcon_();editButton.type='button';editButton.dataset.unitId=unit.id;editButton.setAttribute('aria-label','עריכת '+unit.name);editButton.disabled=Boolean(editing);editButton.setAttribute('aria-expanded',String(editing?.unitId===unit.id));if(editing?.unitId===unit.id)editButton.setAttribute('aria-controls','unitNumberEditor');editButton.onclick=()=>openEdit(unit.id);top.append(editButton);identity.append(top)}else identity.append(text('h4',unit.name,'contactName'));
+        if(mayEditCatalog()){const top=document.createElement('div');top.className='unitIdentityTop';top.append(text('h4',unit.name,'contactName'));const editButton=text('button','','unitEditButton adminPencil');editButton.innerHTML=adminPencilIcon_();editButton.type='button';editButton.dataset.unitId=unit.id;editButton.setAttribute('aria-label','עריכת '+unit.name);editButton.disabled=Boolean(editing||adding);editButton.setAttribute('aria-expanded',String(editing?.unitId===unit.id));if(editing?.unitId===unit.id)editButton.setAttribute('aria-controls','unitNumberEditor');editButton.onclick=()=>openEdit(unit.id);top.append(editButton);identity.append(top)}else identity.append(text('h4',unit.name,'contactName'));
         if(unit.hospital && normal(unit.hospital)!=='שניידר')identity.append(text('p',unit.hospital,'searchContactDepartment'));row.append(identity);
         const numbers=document.createElement('div');numbers.className='unitNumbers';
         unit.phones.forEach((phone,index)=>{
@@ -196,7 +277,7 @@
     }
   }
   async function load() {
-    const id=++request;editing=null;editSerial++;notice='';state={phase:'loading',units:[]};render();
+    const id=++request;editing=null;adding=null;editSerial++;notice='';state={phase:'loading',units:[]};render();
     try {
       if(!mayReadCatalog()||!firebaseApi||!db){state={phase:'denied',units:[]};render();return}
       const snapshot=await firebaseApi.getDocFromServer(firebaseApi.doc(db,...catalogPath));
@@ -218,11 +299,11 @@
     closeAllDirectoryMenus_();context={opener:opener||document.activeElement,x:scrollX,y:scrollY};opened=true;search.value='';view.hidden=false;app.classList.add('unitDirectoryActive');
     history.pushState({...history.state,[historyKey]:token},'',location.href);window.scrollTo({top:0,behavior:'auto'});heading.focus({preventScroll:true});load();
   };
-  function back(){if(editing){if(!editing.saving)cancelEdit();return}if(history.state?.[historyKey]===token)history.back();else close()}
+  function back(){if(adding){if(!adding.saving)cancelAdd();return}if(editing){if(!editing.saving)cancelEdit();return}if(history.state?.[historyKey]===token)history.back();else close()}
   document.getElementById('unitDirectoryBack').onclick=back;
   search.addEventListener('input',()=>{document.getElementById('unitDirectoryClear').hidden=!search.value;render()});
   document.getElementById('unitDirectoryClear').onclick=()=>{search.value='';document.getElementById('unitDirectoryClear').hidden=true;render();search.focus({preventScroll:true})};
   window.addEventListener('popstate',()=>{if(opened&&history.state?.[historyKey]!==token)close();else if(!opened&&history.state?.[historyKey]===token){const s={...history.state};delete s[historyKey];history.replaceState(s,'',location.href)}});
   document.addEventListener('keydown',event=>{if(opened&&event.key==='Escape'&&!document.querySelector('.adminModal.visible,.directorySheet.visible')){event.preventDefault();back()}});
-  new MutationObserver(()=>{if(!currentUserHasAppAccess||document.getElementById('login')?.style.display!=='none'||(!mayReadCatalog()&&!['idle','denied'].includes(state.phase))){close(false);return}if(opened&&state.phase==='ready'&&(renderedMayEdit!==mayEditCatalog()||(editing&&auth?.currentUser?.uid!==editing.uid))){editing=null;editSerial++;notice='';render()}}).observe(app,{subtree:true,attributes:true,childList:true,attributeFilter:['style','class','hidden','disabled']});
+  new MutationObserver(()=>{if(!currentUserHasAppAccess||document.getElementById('login')?.style.display!=='none'||(!mayReadCatalog()&&!['idle','denied'].includes(state.phase))){close(false);return}if(opened&&state.phase==='ready'&&(renderedMayEdit!==mayEditCatalog()||(editing&&auth?.currentUser?.uid!==editing.uid)||(adding&&auth?.currentUser?.uid!==adding.uid))){editing=null;adding=null;editSerial++;notice='';render()}}).observe(app,{subtree:true,attributes:true,childList:true,attributeFilter:['style','class','hidden','disabled']});
 })();
